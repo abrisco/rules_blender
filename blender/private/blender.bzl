@@ -23,9 +23,7 @@ def _blender_script_main_finder_aspect_impl(target, ctx):
                 main.path,
                 ctx.label,
             ))
-        return main
-
-    if len(srcs) == 1:
+    elif len(srcs) == 1:
         main = srcs[0]
     else:
         for src in srcs:
@@ -136,6 +134,7 @@ def _run_export(*, ctx, script_info, output_map, export_args):
     args.add("--blender", blender_toolchain.blender)
     args.add("--blend_file", ctx.file.blend_file)
     args.add("--main", script_info.main)
+    args.add("--python_version", blender_toolchain.python_version)
     args.add_all(output_map.items(), map_each = _output_map)
     args.add("--export_args", json.encode(export_args))
 
@@ -221,7 +220,7 @@ _BASE_ATTRS = {
 
 _COMMON_ATTRS = _BASE_ATTRS | {
     "script": attr.label(
-        doc = "The exporter script.",
+        doc = "The script to run within Blender. Either a `.py` file or a `py_binary` whose `deps` the script is able to import.",
         cfg = "exec",
         aspects = [_blender_script_main_finder_aspect],
         executable = True,
@@ -230,10 +229,50 @@ _COMMON_ATTRS = _BASE_ATTRS | {
     ),
 }
 
+_SCRIPT_DOC = """\
+### Scripts
+
+`script` is either a single `.py` file or a `py_binary`. With a `py_binary`, the
+other `srcs` and the `deps` of the binary can be imported by the script.
+
+```python
+load("@rules_blender//blender:{rule}.bzl", "{rule}")
+load("@rules_venv//python:py_binary.bzl", "py_binary")
+
+py_binary(
+    name = "{script}",
+    srcs = ["{script}.py"],
+    deps = [
+        ":my_library",
+        "@rules_blender//blender:current_bpy",
+    ],
+)
+
+{rule}(
+    name = "{name}",
+{attrs}    blend_file = "hero.blend",
+    script = ":{script}",
+)
+```
+
+Scripts always run in the Python interpreter that's bundled with Blender, not the
+one from the registered Python toolchain. The version of that interpreter is
+available from `BlenderToolchainInfo.python_version` and the `BLENDER_PYTHON_VERSION`
+make variable. Dependencies need to be compatible with it: pure Python packages
+work with any version but packages with compiled extension modules must be built
+for the same version of Python.
+"""
+
 blender_export = rule(
     doc = """\
 A Bazel rule for exporting scenes from a `.blend` file.
-""",
+
+""" + _SCRIPT_DOC.format(
+        rule = "blender_export",
+        name = "hero",
+        script = "exporter",
+        attrs = "    outs = {\"hero.bin\": \"bin\"},\n",
+    ),
     implementation = _blender_export_impl,
     attrs = _COMMON_ATTRS | {
         "args": attr.string_dict(
@@ -267,6 +306,7 @@ def _blender_test_impl(ctx):
     args.add("--blender", _rlocationpath(blender_toolchain.blender, ctx.workspace_name))
     args.add("--blend_file", _rlocationpath(ctx.file.blend_file, ctx.workspace_name))
     args.add("--main", _rlocationpath(script_info.main, ctx.workspace_name))
+    args.add("--python_version", blender_toolchain.python_version)
     args.add("--export_args", json.encode(ctx.attr.args))
 
     args_file = ctx.actions.declare_file("{}.args.txt".format(ctx.label.name))
@@ -306,7 +346,13 @@ def _blender_test_impl(ctx):
 blender_test = rule(
     doc = """\
 A Bazel test rule for performing checks on a `.blend` file.
-""",
+
+""" + _SCRIPT_DOC.format(
+        rule = "blender_test",
+        name = "hero_test",
+        script = "hero_tester",
+        attrs = "",
+    ),
     implementation = _blender_test_impl,
     attrs = _COMMON_ATTRS,
     toolchains = [

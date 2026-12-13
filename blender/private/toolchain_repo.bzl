@@ -34,6 +34,7 @@ CONSTRAINTS = {
 
 _BLENDER_TOOLCHAIN_BUILD_FILE_CONTENT = """\
 load("@rules_blender//blender:blender_toolchain.bzl", "blender_toolchain")
+load("@rules_blender//blender/private:python_version.bzl", "blender_python_version")
 load("@rules_venv//python:py_library.bzl", "py_library")
 
 filegroup(
@@ -62,6 +63,9 @@ blender_toolchain(
     name = "toolchain",
     blender = ":blender_bin",
     bpy = ":bpy",
+    python_version = blender_python_version(
+        resources_dir = "{resources_dir}",
+    ),
     visibility = ["//visibility:public"],
 )
 
@@ -131,6 +135,7 @@ def blender_tools_repository(*, name, version, platform, url_templates, integrit
         build_file_content = _BLENDER_TOOLCHAIN_BUILD_FILE_CONTENT.format(
             name = name,
             blender = BLENDER_PATHS[platform],
+            resources_dir = bpy_import[:-len("/scripts/modules")],
             bpy_imports = repr(bpy_imports),
             bpy_srcs_globs = repr(bpy_srcs_globs),
             bpy_data_globs = repr(bpy_data_globs),

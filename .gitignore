@@ -4,3 +4,4 @@
 /bazel-*
 user.bazelrc
 *.blend1
+*.pyc
