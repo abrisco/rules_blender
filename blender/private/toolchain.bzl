@@ -11,6 +11,7 @@ BlenderToolchainInfo = provider(
         "blender": "FileToRun: The blender executable.",
         "bpy": "Target: The `bpy` `py_library` target.",
         "is_local": "Whether or not the toolchain is backed by host-installed blender.",
+        "python_version": "str: The `major.minor` version of the Python interpreter bundled with Blender (e.g. `3.13`). This is the interpreter all scripts run in. An empty string if unknown.",
         "template_vars": "TemplateVariableInfo: Expandable template variables.",
     },
 )
@@ -31,6 +32,7 @@ def _blender_toolchain_impl(ctx):
 
     vars = {
         "BLENDER": ctx.executable.blender.path,
+        "BLENDER_PYTHON_VERSION": ctx.attr.python_version,
         "BLENDER_RLOCATIONPATH": _rlocationpath(ctx.executable.blender, ctx.workspace_name),
     }
 
@@ -41,6 +43,7 @@ def _blender_toolchain_impl(ctx):
         bpy = ctx.attr.bpy,
         all_files = depset(transitive = all_files),
         is_local = ctx.attr.is_local,
+        python_version = ctx.attr.python_version,
         template_vars = template_vars,
     )
 
@@ -70,6 +73,9 @@ blender_toolchain = rule(
         "is_local": attr.bool(
             doc = "Whether or not the toolchain is backed by a host installed Blender.",
             default = False,
+        ),
+        "python_version": attr.string(
+            doc = "The `major.minor` version of the Python interpreter bundled with Blender (e.g. `3.13`). Scripts run in this interpreter no matter what Python toolchain is registered so any dependencies of scripts must be compatible with it.",
         ),
     },
     provides = [platform_common.ToolchainInfo],

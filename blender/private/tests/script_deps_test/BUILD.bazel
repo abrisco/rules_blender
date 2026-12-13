@@ -1,0 +1,57 @@
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("@rules_venv//python:py_binary.bzl", "py_binary")
+load("@rules_venv//python:py_library.bzl", "py_library")
+load("//blender:blender_export.bzl", "blender_export")
+load("//blender:blender_test.bzl", "blender_test")
+
+BLEND_FILE = "//blender/private/tests/export_test:generic.blend"
+
+py_library(
+    name = "describe",
+    srcs = ["describe.py"],
+)
+
+# `main` is set explicitly as there are multiple sources.
+py_binary(
+    name = "deps_tester",
+    testonly = True,
+    srcs = [
+        "deps_tester.py",
+        "sibling.py",
+    ],
+    main = "deps_tester.py",
+    deps = [
+        ":describe",
+        "//blender:current_bpy",
+    ],
+)
+
+blender_test(
+    name = "deps_test",
+    blend_file = BLEND_FILE,
+    script = ":deps_tester",
+)
+
+py_binary(
+    name = "names_export",
+    srcs = ["names_export.py"],
+    deps = [
+        ":describe",
+        "//blender:current_bpy",
+    ],
+)
+
+blender_export(
+    name = "names",
+    outs = {
+        "names.txt": "names",
+    },
+    blend_file = BLEND_FILE,
+    script = ":names_export",
+)
+
+diff_test(
+    name = "names_diff_test",
+    file1 = ":names",
+    file2 = "expected_names.txt",
+)
