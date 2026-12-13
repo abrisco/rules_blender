@@ -1,0 +1,149 @@
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("//blender:blender_fbx_export.bzl", "blender_fbx_export")
+load("//blender:blender_gltf_export.bzl", "blender_gltf_export")
+load("//blender:blender_obj_export.bzl", "blender_obj_export")
+load("//blender:blender_usd_export.bzl", "blender_usd_export")
+
+BLEND_FILE = "//blender/private/tests/export_test:generic.blend"
+
+blender_gltf_export(
+    name = "generic_glb",
+    blend_file = BLEND_FILE,
+)
+
+blender_gltf_export(
+    name = "generic_gltf",
+    blend_file = BLEND_FILE,
+    format = "gltf",
+)
+
+blender_fbx_export(
+    name = "generic_fbx",
+    blend_file = BLEND_FILE,
+)
+
+blender_obj_export(
+    name = "generic_obj",
+    blend_file = BLEND_FILE,
+)
+
+blender_usd_export(
+    name = "generic_usdc",
+    blend_file = BLEND_FILE,
+)
+
+blender_usd_export(
+    name = "generic_usda",
+    blend_file = BLEND_FILE,
+    format = "usda",
+)
+
+blender_usd_export(
+    name = "generic_usdz",
+    blend_file = BLEND_FILE,
+    format = "usdz",
+)
+
+# The scene contains a camera, a cube and a light. Even with cameras and lights
+# enabled, only the cube is expected in the output.
+blender_gltf_export(
+    name = "cube_object",
+    blend_file = BLEND_FILE,
+    cameras = True,
+    format = "gltf",
+    lights = True,
+    objects = ["Cube"],
+)
+
+filegroup(
+    name = "cube_object_gltf",
+    srcs = [":cube_object"],
+    output_group = "blender_export_gltf",
+)
+
+diff_test(
+    name = "cube_object_diff_test",
+    file1 = ":cube_object_gltf",
+    file2 = "expected_cube_object.gltf",
+)
+
+blender_fbx_export(
+    name = "collection_fbx",
+    out = "renamed",
+    blend_file = BLEND_FILE,
+    collections = ["Collection"],
+    global_scale = "0.01",
+    operator_args = {
+        "object_types": "[\"MESH\", \"ARMATURE\"]",
+        "use_triangles": "true",
+    },
+)
+
+# A scene with a material that uses the external texture `checker.png`.
+blender_gltf_export(
+    name = "textured_glb",
+    blend_file = "textured.blend",
+    data = ["checker.png"],
+)
+
+blender_gltf_export(
+    name = "textured_gltf",
+    blend_file = "textured.blend",
+    data = ["checker.png"],
+    format = "gltf",
+)
+
+blender_fbx_export(
+    name = "textured_fbx",
+    blend_file = "textured.blend",
+    data = ["checker.png"],
+)
+
+blender_fbx_export(
+    name = "textured_embedded_fbx",
+    blend_file = "textured.blend",
+    data = ["checker.png"],
+    embed_textures = True,
+)
+
+blender_obj_export(
+    name = "textured_obj",
+    blend_file = "textured.blend",
+    data = ["checker.png"],
+)
+
+blender_usd_export(
+    name = "textured_usdc",
+    blend_file = "textured.blend",
+    data = ["checker.png"],
+)
+
+blender_usd_export(
+    name = "textured_usdz",
+    blend_file = "textured.blend",
+    data = ["checker.png"],
+    format = "usdz",
+)
+
+build_test(
+    name = "build_test",
+    targets = [
+        ":textured_embedded_fbx",
+        ":textured_fbx",
+        ":textured_glb",
+        ":textured_gltf",
+        ":textured_obj",
+        ":textured_usdc",
+        ":textured_usdz",
+        ":collection_fbx",
+        ":cube_object",
+        ":generic_fbx",
+        ":generic_glb",
+        ":generic_gltf",
+        ":generic_obj",
+        ":generic_usda",
+        ":generic_usdc",
+        ":generic_usdz",
+    ],
+)

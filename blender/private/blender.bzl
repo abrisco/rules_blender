@@ -111,20 +111,19 @@ def _get_script_attr(ctx):
         target = None,
     )
 
-def _blender_export_impl(ctx):
-    blender_toolchain = ctx.toolchains[TOOLCHAIN_TYPE]
+def _run_export(*, ctx, script_info, output_map, export_args):
+    """Register a `BlenderExport` action.
 
-    output_map = {}
+    Args:
+        ctx (ctx): The rule's context object.
+        script_info (struct): The script to run. See `_get_script_attr`.
+        output_map (dict): A mapping of unique keys to declared output `File`s.
+        export_args (list): Arguments (strings) to pass to the script.
 
-    for collection, constructor in [(ctx.attr.outs, ctx.actions.declare_file), (ctx.attr.out_dirs, ctx.actions.declare_directory)]:
-        for file, key in collection.items():
-            if ":" in key:
-                fail("`:` is an illegal character in key: `{}`".format(key))
-            if key in output_map:
-                fail("Duplicate key detected. Output files and directories must have unique keys: {}".format(
-                    key,
-                ))
-            output_map[key] = constructor(file)
+    Returns:
+        list: The providers for an export rule.
+    """
+    blender_toolchain = ctx.toolchains[TOOLCHAIN_TYPE].blender
 
     if not output_map:
         fail("Some form of output must be provided. Please update {}".format(
@@ -133,14 +132,12 @@ def _blender_export_impl(ctx):
 
     inputs = [ctx.file.blend_file] + ctx.files.data
 
-    script_info = _get_script_attr(ctx)
-
     args = ctx.actions.args()
     args.add("--blender", blender_toolchain.blender)
     args.add("--blend_file", ctx.file.blend_file)
     args.add("--main", script_info.main)
     args.add_all(output_map.items(), map_each = _output_map)
-    args.add("--export_args", json.encode(ctx.attr.args or []))
+    args.add("--export_args", json.encode(export_args))
 
     execution_requirements = {}
     if blender_toolchain.is_local:
@@ -179,7 +176,32 @@ def _blender_export_impl(ctx):
         ),
     ]
 
-_COMMON_ATTRS = {
+def _blender_export_impl(ctx):
+    output_map = {}
+
+    for collection, constructor in [(ctx.attr.outs, ctx.actions.declare_file), (ctx.attr.out_dirs, ctx.actions.declare_directory)]:
+        for file, key in collection.items():
+            if ":" in key:
+                fail("`:` is an illegal character in key: `{}`".format(key))
+            if key in output_map:
+                fail("Duplicate key detected. Output files and directories must have unique keys: {}".format(
+                    key,
+                ))
+            output_map[key] = constructor(file)
+
+    # Scripts receive `args` as a flat list of alternating keys and values.
+    export_args = []
+    for key, value in ctx.attr.args.items():
+        export_args.extend([key, value])
+
+    return _run_export(
+        ctx = ctx,
+        script_info = _get_script_attr(ctx),
+        output_map = output_map,
+        export_args = export_args,
+    )
+
+_BASE_ATTRS = {
     "blend_file": attr.label(
         doc = "The `.blend` file to export from.",
         allow_single_file = [".blend"],
@@ -189,14 +211,6 @@ _COMMON_ATTRS = {
         doc = "Additional files associated with the `.blend` file.",
         allow_files = True,
     ),
-    "script": attr.label(
-        doc = "The exporter script.",
-        cfg = "exec",
-        aspects = [_blender_script_main_finder_aspect],
-        executable = True,
-        allow_files = [".py"],
-        mandatory = True,
-    ),
     "_process_wrapper": attr.label(
         cfg = "exec",
         executable = True,
@@ -205,6 +219,17 @@ _COMMON_ATTRS = {
     ),
 } | py_venv_common.create_venv_attrs()
 
+_COMMON_ATTRS = _BASE_ATTRS | {
+    "script": attr.label(
+        doc = "The exporter script.",
+        cfg = "exec",
+        aspects = [_blender_script_main_finder_aspect],
+        executable = True,
+        allow_files = [".py"],
+        mandatory = True,
+    ),
+}
+
 blender_export = rule(
     doc = """\
 A Bazel rule for exporting scenes from a `.blend` file.
@@ -212,7 +237,7 @@ A Bazel rule for exporting scenes from a `.blend` file.
     implementation = _blender_export_impl,
     attrs = _COMMON_ATTRS | {
         "args": attr.string_dict(
-            doc = "Any additional arguments to provide tot he export script",
+            doc = "Any additional arguments to provide to the export script. These are passed as a flat list of alternating keys and values.",
         ),
         "out_dirs": attr.string_dict(
             doc = "Output directories produced by this target.",
@@ -233,7 +258,7 @@ def _rlocationpath(file, workspace_name):
     return "{}/{}".format(workspace_name, file.short_path)
 
 def _blender_test_impl(ctx):
-    blender_toolchain = ctx.toolchains[TOOLCHAIN_TYPE]
+    blender_toolchain = ctx.toolchains[TOOLCHAIN_TYPE].blender
 
     script_info = _get_script_attr(ctx)
 
@@ -289,4 +314,9 @@ A Bazel test rule for performing checks on a `.blend` file.
         py_venv_common.TOOLCHAIN_TYPE,
     ],
     test = True,
+)
+
+blender_common = struct(
+    BASE_ATTRS = _BASE_ATTRS,
+    run_export = _run_export,
 )
