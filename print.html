@@ -222,6 +222,34 @@ load("@rules_blender//blender:blender_export.bzl", "blender_export")
 blender_export(<a href="rules/blender_export.html#blender_export-name">name</a>, <a href="rules/blender_export.html#blender_export-data">data</a>, <a href="rules/blender_export.html#blender_export-outs">outs</a>, <a href="rules/blender_export.html#blender_export-args">args</a>, <a href="rules/blender_export.html#blender_export-blend_file">blend_file</a>, <a href="rules/blender_export.html#blender_export-out_dirs">out_dirs</a>, <a href="rules/blender_export.html#blender_export-script">script</a>)
 </pre>
 <p>A Bazel rule for exporting scenes from a <code>.blend</code> file.</p>
+<h3 id="scripts"><a class="header" href="#scripts">Scripts</a></h3>
+<p><code>script</code> is either a single <code>.py</code> file or a <code>py_binary</code>. With a <code>py_binary</code>, the
+other <code>srcs</code> and the <code>deps</code> of the binary can be imported by the script.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_export.bzl", "blender_export")
+load("@rules_venv//python:py_binary.bzl", "py_binary")
+
+py_binary(
+    name = "exporter",
+    srcs = ["exporter.py"],
+    deps = [
+        ":my_library",
+        "@rules_blender//blender:current_bpy",
+    ],
+)
+
+blender_export(
+    name = "hero",
+    outs = {"hero.bin": "bin"},
+    blend_file = "hero.blend",
+    script = ":exporter",
+)
+</code></pre>
+<p>Scripts always run in the Python interpreter that's bundled with Blender, not the
+one from the registered Python toolchain. The version of that interpreter is
+available from <code>BlenderToolchainInfo.python_version</code> and the <code>BLENDER_PYTHON_VERSION</code>
+make variable. Dependencies need to be compatible with it: pure Python packages
+work with any version but packages with compiled extension modules must be built
+for the same version of Python.</p>
 <p><strong>ATTRIBUTES</strong></p>
 <div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
 <tr><td style="text-align: left"><a id="blender_export-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
@@ -230,7 +258,7 @@ blender_export(<a href="rules/blender_export.html#blender_export-name">name</a>,
 <tr><td style="text-align: left"><a id="blender_export-args"></a>args</td><td style="text-align: left">Any additional arguments to provide to the export script. These are passed as a flat list of alternating keys and values.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_export-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_export-out_dirs"></a>out_dirs</td><td style="text-align: left">Output directories produced by this target.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
-<tr><td style="text-align: left"><a id="blender_export-script"></a>script</td><td style="text-align: left">The exporter script.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_export-script"></a>script</td><td style="text-align: left">The script to run within Blender. Either a <code>.py</code> file or a <code>py_binary</code> whose <code>deps</code> the script is able to import.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
 <p>blender_gltf_export</p>
@@ -390,12 +418,39 @@ load("@rules_blender//blender:blender_test.bzl", "blender_test")
 blender_test(<a href="rules/blender_test.html#blender_test-name">name</a>, <a href="rules/blender_test.html#blender_test-data">data</a>, <a href="rules/blender_test.html#blender_test-blend_file">blend_file</a>, <a href="rules/blender_test.html#blender_test-script">script</a>)
 </pre>
 <p>A Bazel test rule for performing checks on a <code>.blend</code> file.</p>
+<h3 id="scripts-1"><a class="header" href="#scripts-1">Scripts</a></h3>
+<p><code>script</code> is either a single <code>.py</code> file or a <code>py_binary</code>. With a <code>py_binary</code>, the
+other <code>srcs</code> and the <code>deps</code> of the binary can be imported by the script.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_test.bzl", "blender_test")
+load("@rules_venv//python:py_binary.bzl", "py_binary")
+
+py_binary(
+    name = "hero_tester",
+    srcs = ["hero_tester.py"],
+    deps = [
+        ":my_library",
+        "@rules_blender//blender:current_bpy",
+    ],
+)
+
+blender_test(
+    name = "hero_test",
+    blend_file = "hero.blend",
+    script = ":hero_tester",
+)
+</code></pre>
+<p>Scripts always run in the Python interpreter that's bundled with Blender, not the
+one from the registered Python toolchain. The version of that interpreter is
+available from <code>BlenderToolchainInfo.python_version</code> and the <code>BLENDER_PYTHON_VERSION</code>
+make variable. Dependencies need to be compatible with it: pure Python packages
+work with any version but packages with compiled extension modules must be built
+for the same version of Python.</p>
 <p><strong>ATTRIBUTES</strong></p>
 <div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
 <tr><td style="text-align: left"><a id="blender_test-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_test-data"></a>data</td><td style="text-align: left">Additional files associated with the <code>.blend</code> file.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_test-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
-<tr><td style="text-align: left"><a id="blender_test-script"></a>script</td><td style="text-align: left">The exporter script.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_test-script"></a>script</td><td style="text-align: left">The script to run within Blender. Either a <code>.py</code> file or a <code>py_binary</code> whose <code>deps</code> the script is able to import.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
 <p>blender_toolchain</p>
@@ -404,7 +459,7 @@ blender_test(<a href="rules/blender_test.html#blender_test-name">name</a>, <a hr
 <pre>
 load("@rules_blender//blender:blender_toolchain.bzl", "blender_toolchain")
 
-blender_toolchain(<a href="rules/blender_toolchain.html#blender_toolchain-name">name</a>, <a href="rules/blender_toolchain.html#blender_toolchain-blender">blender</a>, <a href="rules/blender_toolchain.html#blender_toolchain-bpy">bpy</a>, <a href="rules/blender_toolchain.html#blender_toolchain-is_local">is_local</a>)
+blender_toolchain(<a href="rules/blender_toolchain.html#blender_toolchain-name">name</a>, <a href="rules/blender_toolchain.html#blender_toolchain-blender">blender</a>, <a href="rules/blender_toolchain.html#blender_toolchain-bpy">bpy</a>, <a href="rules/blender_toolchain.html#blender_toolchain-is_local">is_local</a>, <a href="rules/blender_toolchain.html#blender_toolchain-python_version">python_version</a>)
 </pre>
 <p>Define a toolchain for Blender rules.</p>
 <p><strong>ATTRIBUTES</strong></p>
@@ -413,6 +468,7 @@ blender_toolchain(<a href="rules/blender_toolchain.html#blender_toolchain-name">
 <tr><td style="text-align: left"><a id="blender_toolchain-blender"></a>blender</td><td style="text-align: left">The path to a Blender binary.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-bpy"></a>bpy</td><td style="text-align: left">The label to a <a href="https://docs.blender.org/api/current/index.html">Blender Python API, <code>bpy</code></a> target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by a host installed Blender.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_toolchain-python_version"></a>python_version</td><td style="text-align: left">The <code>major.minor</code> version of the Python interpreter bundled with Blender (e.g. <code>3.13</code>). Scripts run in this interpreter no matter what Python toolchain is registered so any dependencies of scripts must be compatible with it.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
 </tbody></table>
 </div>
 <p><a id="current_blender_bpy_library"></a></p>
@@ -433,7 +489,7 @@ current_blender_bpy_library(<a href="rules/blender_toolchain.html#current_blende
 <pre>
 load("@rules_blender//blender:blender_toolchain.bzl", "BlenderToolchainInfo")
 
-BlenderToolchainInfo(<a href="rules/blender_toolchain.html#BlenderToolchainInfo-all_files">all_files</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-blender">blender</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-bpy">bpy</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-is_local">is_local</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-template_vars">template_vars</a>)
+BlenderToolchainInfo(<a href="rules/blender_toolchain.html#BlenderToolchainInfo-all_files">all_files</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-blender">blender</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-bpy">bpy</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-is_local">is_local</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-python_version">python_version</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-template_vars">template_vars</a>)
 </pre>
 <p>TODO</p>
 <p><strong>FIELDS</strong></p>
@@ -442,6 +498,7 @@ BlenderToolchainInfo(<a href="rules/blender_toolchain.html#BlenderToolchainInfo-
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-blender"></a>blender</td><td style="text-align: left">FileToRun: The blender executable.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-bpy"></a>bpy</td><td style="text-align: left">Target: The <code>bpy</code> <code>py_library</code> target.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by host-installed blender.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-python_version"></a>python_version</td><td style="text-align: left">str: The <code>major.minor</code> version of the Python interpreter bundled with Blender (e.g. <code>3.13</code>). This is the interpreter all scripts run in. An empty string if unknown.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-template_vars"></a>template_vars</td><td style="text-align: left">TemplateVariableInfo: Expandable template variables.</td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->

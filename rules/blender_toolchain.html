@@ -162,7 +162,7 @@
 <pre>
 load("@rules_blender//blender:blender_toolchain.bzl", "blender_toolchain")
 
-blender_toolchain(<a href="#blender_toolchain-name">name</a>, <a href="#blender_toolchain-blender">blender</a>, <a href="#blender_toolchain-bpy">bpy</a>, <a href="#blender_toolchain-is_local">is_local</a>)
+blender_toolchain(<a href="#blender_toolchain-name">name</a>, <a href="#blender_toolchain-blender">blender</a>, <a href="#blender_toolchain-bpy">bpy</a>, <a href="#blender_toolchain-is_local">is_local</a>, <a href="#blender_toolchain-python_version">python_version</a>)
 </pre>
 <p>Define a toolchain for Blender rules.</p>
 <p><strong>ATTRIBUTES</strong></p>
@@ -171,6 +171,7 @@ blender_toolchain(<a href="#blender_toolchain-name">name</a>, <a href="#blender_
 <tr><td style="text-align: left"><a id="blender_toolchain-blender"></a>blender</td><td style="text-align: left">The path to a Blender binary.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-bpy"></a>bpy</td><td style="text-align: left">The label to a <a href="https://docs.blender.org/api/current/index.html">Blender Python API, <code>bpy</code></a> target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by a host installed Blender.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_toolchain-python_version"></a>python_version</td><td style="text-align: left">The <code>major.minor</code> version of the Python interpreter bundled with Blender (e.g. <code>3.13</code>). Scripts run in this interpreter no matter what Python toolchain is registered so any dependencies of scripts must be compatible with it.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
 </tbody></table>
 </div>
 <p><a id="current_blender_bpy_library"></a></p>
@@ -191,7 +192,7 @@ current_blender_bpy_library(<a href="#current_blender_bpy_library-name">name</a>
 <pre>
 load("@rules_blender//blender:blender_toolchain.bzl", "BlenderToolchainInfo")
 
-BlenderToolchainInfo(<a href="#BlenderToolchainInfo-all_files">all_files</a>, <a href="#BlenderToolchainInfo-blender">blender</a>, <a href="#BlenderToolchainInfo-bpy">bpy</a>, <a href="#BlenderToolchainInfo-is_local">is_local</a>, <a href="#BlenderToolchainInfo-template_vars">template_vars</a>)
+BlenderToolchainInfo(<a href="#BlenderToolchainInfo-all_files">all_files</a>, <a href="#BlenderToolchainInfo-blender">blender</a>, <a href="#BlenderToolchainInfo-bpy">bpy</a>, <a href="#BlenderToolchainInfo-is_local">is_local</a>, <a href="#BlenderToolchainInfo-python_version">python_version</a>, <a href="#BlenderToolchainInfo-template_vars">template_vars</a>)
 </pre>
 <p>TODO</p>
 <p><strong>FIELDS</strong></p>
@@ -200,6 +201,7 @@ BlenderToolchainInfo(<a href="#BlenderToolchainInfo-all_files">all_files</a>, <a
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-blender"></a>blender</td><td style="text-align: left">FileToRun: The blender executable.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-bpy"></a>bpy</td><td style="text-align: left">Target: The <code>bpy</code> <code>py_library</code> target.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by host-installed blender.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-python_version"></a>python_version</td><td style="text-align: left">str: The <code>major.minor</code> version of the Python interpreter bundled with Blender (e.g. <code>3.13</code>). This is the interpreter all scripts run in. An empty string if unknown.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-template_vars"></a>template_vars</td><td style="text-align: left">TemplateVariableInfo: Expandable template variables.</td></tr>
 </tbody></table>
 </div>
