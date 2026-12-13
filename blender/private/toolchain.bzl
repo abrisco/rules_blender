@@ -4,6 +4,23 @@ load("@rules_venv//python:py_info.bzl", "PyInfo")
 
 TOOLCHAIN_TYPE = str(Label("//blender:toolchain_type"))
 
+BlenderToolchainInfo = provider(
+    doc = "TODO",
+    fields = {
+        "all_files": "Depset[File]: All source files needed for blender actions.",
+        "blender": "FileToRun: The blender executable.",
+        "bpy": "Target: The `bpy` `py_library` target.",
+        "is_local": "Whether or not the toolchain is backed by host-installed blender.",
+        "template_vars": "TemplateVariableInfo: Expandable template variables.",
+    },
+)
+
+def _rlocationpath(file, workspace_name):
+    if file.short_path.startswith("../"):
+        return file.short_path[len("../"):]
+
+    return "{}/{}".format(workspace_name, file.short_path)
+
 def _blender_toolchain_impl(ctx):
     all_files = []
     if DefaultInfo in ctx.attr.blender:
@@ -12,13 +29,26 @@ def _blender_toolchain_impl(ctx):
             ctx.attr.blender[DefaultInfo].default_runfiles.files,
         ])
 
+    vars = {
+        "BLENDER": ctx.executable.blender.path,
+        "BLENDER_RLOCATIONPATH": _rlocationpath(ctx.executable.blender, ctx.workspace_name),
+    }
+
+    template_vars = platform_common.TemplateVariableInfo(vars)
+
+    info = BlenderToolchainInfo(
+        blender = ctx.executable.blender,
+        bpy = ctx.attr.bpy,
+        all_files = depset(transitive = all_files),
+        is_local = ctx.attr.is_local,
+        template_vars = template_vars,
+    )
+
     return [
         platform_common.ToolchainInfo(
-            blender = ctx.executable.blender,
-            bpy = ctx.attr.bpy,
-            all_files = depset(transitive = all_files),
-            is_local = ctx.attr.is_local,
+            blender = info,
         ),
+        template_vars,
     ]
 
 blender_toolchain = rule(
@@ -42,10 +72,11 @@ blender_toolchain = rule(
             default = False,
         ),
     },
+    provides = [platform_common.ToolchainInfo],
 )
 
 def _current_blender_bpy_library_impl(ctx):
-    toolchain = ctx.toolchains[TOOLCHAIN_TYPE]
+    toolchain = ctx.toolchains[TOOLCHAIN_TYPE].blender
 
     target = toolchain.bpy
 

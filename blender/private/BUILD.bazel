@@ -1,9 +1,19 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 load("@rules_venv//python:py_binary.bzl", "py_binary")
+load("@rules_venv//python:py_library.bzl", "py_library")
 
 exports_files([
     "export_process_wrapper.py",
+    "exporter.py",
 ])
+
+# Export actions consume `exporter.py` directly as it runs within Blender. This
+# target exists so the script is covered by linters.
+py_library(
+    name = "exporter",
+    srcs = ["exporter.py"],
+    deps = ["//blender:current_bpy"],
+)
 
 py_binary(
     name = "export_process_wrapper",

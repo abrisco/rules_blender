@@ -111,6 +111,12 @@ def main() -> None:
         str(args.blend_file),
         "--offline-mode",
         "--background",
+        # Ignore any preferences, startup file or add-ons a user has installed.
+        "--factory-startup",
+        # Blender only ever runs the Python interpreter it bundles. This flag
+        # allows that interpreter to read the `PYTHON*` variables set below as
+        # there is otherwise no way to disable hash randomization.
+        "--python-use-system-env",
         "--python",
         str(args.main),
         "--",
@@ -125,7 +131,24 @@ def main() -> None:
     args_path = Path(tmp_dir) / "args.json"
     args_path.write_text(json.dumps(args_data, indent=4) + "\n")
 
-    env = dict(os.environ)
+    # Blender bundles it's own Python so nothing about the interpreter running
+    # this script should be allowed to leak into it.
+    env = {
+        key: value for key, value in os.environ.items() if not key.startswith("PYTHON")
+    }
+
+    # Avoid hash randomization. Some exporters (e.g. FBX) derive ids from hashes
+    # and many are sensitive to the iteration order of sets.
+    env["PYTHONHASHSEED"] = "0"
+    env["PYTHONNOUSERSITE"] = "1"
+
+    # Blender otherwise loads scripts, extensions and config from a directory
+    # in the home of the user running the build.
+    user_dir = tmp_dir / "user"
+    env["BLENDER_USER_RESOURCES"] = str(user_dir)
+    for name in ("config", "datafiles", "extensions", "scripts"):
+        env[f"BLENDER_USER_{name.upper()}"] = str(user_dir / name)
+
     env[RULES_BLENDER_RUNNING_UNDER_PROCESS_WRAPPER] = "1"
     env[RULES_BLENDER_ARGS_FILE] = str(args_path)
 

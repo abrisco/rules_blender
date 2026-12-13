@@ -1,0 +1,55 @@
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@rules_blender//blender:blender_fbx_export.bzl", "blender_fbx_export")
+load("@rules_blender//blender:blender_gltf_export.bzl", "blender_gltf_export")
+load("@rules_blender//blender:blender_obj_export.bzl", "blender_obj_export")
+load("@rules_blender//blender:blender_usd_export.bzl", "blender_usd_export")
+
+# A single binary `.glb` containing the whole scene.
+blender_gltf_export(
+    name = "scene",
+    blend_file = "//gltf_export:generic.blend",
+)
+
+# Only the `Cube` object, as `cube.gltf`, `cube.bin` and `cube_textures`.
+blender_gltf_export(
+    name = "cube_gltf",
+    out = "cube",
+    blend_file = "//gltf_export:generic.blend",
+    format = "gltf",
+    objects = ["Cube"],
+)
+
+# Everything in the collection named `Collection`, with any other argument of
+# `bpy.ops.export_scene.fbx` available through `operator_args`.
+blender_fbx_export(
+    name = "collection_fbx",
+    blend_file = "//gltf_export:generic.blend",
+    collections = ["Collection"],
+    operator_args = {
+        "object_types": "[\"MESH\", \"ARMATURE\"]",
+    },
+)
+
+blender_obj_export(
+    name = "cube_obj",
+    blend_file = "//gltf_export:generic.blend",
+    objects = ["Cube"],
+    triangulate = True,
+)
+
+blender_usd_export(
+    name = "scene_usdz",
+    blend_file = "//gltf_export:generic.blend",
+    format = "usdz",
+)
+
+build_test(
+    name = "build_test",
+    targets = [
+        ":collection_fbx",
+        ":cube_gltf",
+        ":cube_obj",
+        ":scene",
+        ":scene_usdz",
+    ],
+)
