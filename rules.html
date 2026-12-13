@@ -155,63 +155,27 @@
 
                 <div id="content" class="content">
                     <main>
-                        <!-- Generated with Stardoc: http://skydoc.bazel.build -->
-<h1 id="rules_blender"><a class="header" href="#rules_blender">rules_blender</a></h1>
-<h2 id="rules"><a class="header" href="#rules">Rules</a></h2>
-<ul>
-<li><a href="#blender_export">blender_export</a></li>
-<li><a href="#blender_test">blender_test</a></li>
-<li><a href="#blender_toolchain">blender_toolchain</a></li>
-</ul>
-<p><a id="blender_export"></a></p>
-<h2 id="blender_export"><a class="header" href="#blender_export">blender_export</a></h2>
-<pre>
-load("@rules_blender//blender:defs.bzl", "blender_export")
-
-blender_export(<a href="#blender_export-name">name</a>, <a href="#blender_export-data">data</a>, <a href="#blender_export-outs">outs</a>, <a href="#blender_export-args">args</a>, <a href="#blender_export-blend_file">blend_file</a>, <a href="#blender_export-out_dirs">out_dirs</a>, <a href="#blender_export-script">script</a>)
-</pre>
-<p>A Bazel rule for exporting scenes from a <code>.blend</code> file.</p>
-<p><strong>ATTRIBUTES</strong></p>
-<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
-<tr><td style="text-align: left"><a id="blender_export-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
-<tr><td style="text-align: left"><a id="blender_export-data"></a>data</td><td style="text-align: left">Additional files associated with the <code>.blend</code> file.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
-<tr><td style="text-align: left"><a id="blender_export-outs"></a>outs</td><td style="text-align: left">Output files produced by this target.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
-<tr><td style="text-align: left"><a id="blender_export-args"></a>args</td><td style="text-align: left">Any additional arguments to provide tot he export script</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
-<tr><td style="text-align: left"><a id="blender_export-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
-<tr><td style="text-align: left"><a id="blender_export-out_dirs"></a>out_dirs</td><td style="text-align: left">Output directories produced by this target.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
-<tr><td style="text-align: left"><a id="blender_export-script"></a>script</td><td style="text-align: left">The exporter script.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+                        <h1 id="rules"><a class="header" href="#rules">Rules</a></h1>
+<p>Each rule is defined in its own file under <code>@rules_blender//blender</code> and should
+be loaded from there. All public symbols are also re-exported from
+<code>@rules_blender//blender:defs.bzl</code>.</p>
+<h2 id="exporting"><a class="header" href="#exporting">Exporting</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>file</th><th>symbols</th><th>description</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_export.html">blender_export.bzl</a></td><td><code>blender_export</code></td><td>Run an arbitrary Blender script to produce outputs.</td></tr>
+<tr><td><a href="./rules/blender_gltf_export.html">blender_gltf_export.bzl</a></td><td><code>blender_gltf_export</code></td><td>Export to glTF 2.0 (<code>.glb</code> or <code>.gltf</code>).</td></tr>
+<tr><td><a href="./rules/blender_fbx_export.html">blender_fbx_export.bzl</a></td><td><code>blender_fbx_export</code></td><td>Export to FBX.</td></tr>
+<tr><td><a href="./rules/blender_obj_export.html">blender_obj_export.bzl</a></td><td><code>blender_obj_export</code></td><td>Export to Wavefront OBJ.</td></tr>
+<tr><td><a href="./rules/blender_usd_export.html">blender_usd_export.bzl</a></td><td><code>blender_usd_export</code></td><td>Export to USD (<code>.usdc</code>, <code>.usda</code> or <code>.usdz</code>).</td></tr>
 </tbody></table>
 </div>
-<p><a id="blender_test"></a></p>
-<h2 id="blender_test"><a class="header" href="#blender_test">blender_test</a></h2>
-<pre>
-load("@rules_blender//blender:defs.bzl", "blender_test")
-
-blender_test(<a href="#blender_test-name">name</a>, <a href="#blender_test-data">data</a>, <a href="#blender_test-blend_file">blend_file</a>, <a href="#blender_test-script">script</a>)
-</pre>
-<p>A Bazel test rule for performing checks on a <code>.blend</code> file.</p>
-<p><strong>ATTRIBUTES</strong></p>
-<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
-<tr><td style="text-align: left"><a id="blender_test-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
-<tr><td style="text-align: left"><a id="blender_test-data"></a>data</td><td style="text-align: left">Additional files associated with the <code>.blend</code> file.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
-<tr><td style="text-align: left"><a id="blender_test-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
-<tr><td style="text-align: left"><a id="blender_test-script"></a>script</td><td style="text-align: left">The exporter script.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<h2 id="testing"><a class="header" href="#testing">Testing</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>file</th><th>symbols</th><th>description</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_test.html">blender_test.bzl</a></td><td><code>blender_test</code></td><td>Run a Blender script as a test.</td></tr>
 </tbody></table>
 </div>
-<p><a id="blender_toolchain"></a></p>
-<h2 id="blender_toolchain"><a class="header" href="#blender_toolchain">blender_toolchain</a></h2>
-<pre>
-load("@rules_blender//blender:defs.bzl", "blender_toolchain")
-
-blender_toolchain(<a href="#blender_toolchain-name">name</a>, <a href="#blender_toolchain-blender">blender</a>, <a href="#blender_toolchain-bpy">bpy</a>, <a href="#blender_toolchain-is_local">is_local</a>)
-</pre>
-<p>Define a toolchain for Blender rules.</p>
-<p><strong>ATTRIBUTES</strong></p>
-<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
-<tr><td style="text-align: left"><a id="blender_toolchain-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
-<tr><td style="text-align: left"><a id="blender_toolchain-blender"></a>blender</td><td style="text-align: left">The path to a Blender binary.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
-<tr><td style="text-align: left"><a id="blender_toolchain-bpy"></a>bpy</td><td style="text-align: left">The label to a <a href="https://docs.blender.org/api/current/index.html">Blender Python API, <code>bpy</code></a> target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
-<tr><td style="text-align: left"><a id="blender_toolchain-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by a host installed Blender.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<h2 id="toolchains"><a class="header" href="#toolchains">Toolchains</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>file</th><th>symbols</th><th>description</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_toolchain.html">blender_toolchain.bzl</a></td><td><code>blender_toolchain</code>, <code>current_blender_bpy_library</code>, <code>BlenderToolchainInfo</code></td><td>Define Blender toolchains and access <code>bpy</code>.</td></tr>
 </tbody></table>
 </div>
                     </main>
@@ -222,7 +186,7 @@ blender_toolchain(<a href="#blender_toolchain-name">name</a>, <a href="#blender_
                                 <i class="fa fa-angle-left"></i>
                             </a>
 
-                            <a rel="next prefetch" href="bzlmod.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="rules/blender_export.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <i class="fa fa-angle-right"></i>
                             </a>
 
@@ -236,7 +200,7 @@ blender_toolchain(<a href="#blender_toolchain-name">name</a>, <a href="#blender_
                         <i class="fa fa-angle-left"></i>
                     </a>
 
-                    <a rel="next prefetch" href="bzlmod.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="rules/blender_export.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <i class="fa fa-angle-right"></i>
                     </a>
             </nav>

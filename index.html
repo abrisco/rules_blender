@@ -161,6 +161,34 @@
 <h2 id="setup"><a class="header" href="#setup">Setup</a></h2>
 <pre><code class="language-python">bazel_dep(name = "rules_blender", version = "{version}")
 </code></pre>
+<h2 id="exporting-assets"><a class="header" href="#exporting-assets">Exporting assets</a></h2>
+<p>Rules are provided for exporting <code>.blend</code> files to common interchange formats
+without the need to write any Blender scripts.</p>
+<div class="table-wrapper"><table><thead><tr><th>rule</th><th>format</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_gltf_export.html">blender_gltf_export</a></td><td>glTF 2.0 (<code>.glb</code> or <code>.gltf</code>)</td></tr>
+<tr><td><a href="./rules/blender_fbx_export.html">blender_fbx_export</a></td><td>FBX</td></tr>
+<tr><td><a href="./rules/blender_obj_export.html">blender_obj_export</a></td><td>Wavefront OBJ</td></tr>
+<tr><td><a href="./rules/blender_usd_export.html">blender_usd_export</a></td><td>USD (<code>.usdc</code>, <code>.usda</code> or <code>.usdz</code>)</td></tr>
+</tbody></table>
+</div>
+<pre><code class="language-python">load("@rules_blender//blender:blender_gltf_export.bzl", "blender_gltf_export")
+
+blender_gltf_export(
+    name = "hero",
+    blend_file = "hero.blend",
+    # Limit the export to the contents of a collection.
+    collections = ["Export"],
+    # Any argument of `bpy.ops.export_scene.gltf` can be set with json values.
+    operator_args = {
+        "export_tangents": "true",
+    },
+)
+</code></pre>
+<p>Each rule exports the entire scene unless <code>collections</code> or <code>objects</code> are set and
+all outputs are reproducible: the same inputs produce byte for byte identical
+files.</p>
+<p>For anything these rules do not cover, <a href="./rules/blender_export.html">blender_export</a>
+runs an arbitrary script.</p>
 
                     </main>
 

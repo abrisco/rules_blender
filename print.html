@@ -162,20 +162,64 @@
 <h2 id="setup"><a class="header" href="#setup">Setup</a></h2>
 <pre><code class="language-python">bazel_dep(name = "rules_blender", version = "{version}")
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
-<h1 id="rules_blender-1"><a class="header" href="#rules_blender-1">rules_blender</a></h1>
-<h2 id="rules"><a class="header" href="#rules">Rules</a></h2>
-<ul>
-<li><a href="rules.html#blender_export">blender_export</a></li>
-<li><a href="rules.html#blender_test">blender_test</a></li>
-<li><a href="rules.html#blender_toolchain">blender_toolchain</a></li>
-</ul>
+<h2 id="exporting-assets"><a class="header" href="#exporting-assets">Exporting assets</a></h2>
+<p>Rules are provided for exporting <code>.blend</code> files to common interchange formats
+without the need to write any Blender scripts.</p>
+<div class="table-wrapper"><table><thead><tr><th>rule</th><th>format</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_gltf_export.html">blender_gltf_export</a></td><td>glTF 2.0 (<code>.glb</code> or <code>.gltf</code>)</td></tr>
+<tr><td><a href="./rules/blender_fbx_export.html">blender_fbx_export</a></td><td>FBX</td></tr>
+<tr><td><a href="./rules/blender_obj_export.html">blender_obj_export</a></td><td>Wavefront OBJ</td></tr>
+<tr><td><a href="./rules/blender_usd_export.html">blender_usd_export</a></td><td>USD (<code>.usdc</code>, <code>.usda</code> or <code>.usdz</code>)</td></tr>
+</tbody></table>
+</div>
+<pre><code class="language-python">load("@rules_blender//blender:blender_gltf_export.bzl", "blender_gltf_export")
+
+blender_gltf_export(
+    name = "hero",
+    blend_file = "hero.blend",
+    # Limit the export to the contents of a collection.
+    collections = ["Export"],
+    # Any argument of `bpy.ops.export_scene.gltf` can be set with json values.
+    operator_args = {
+        "export_tangents": "true",
+    },
+)
+</code></pre>
+<p>Each rule exports the entire scene unless <code>collections</code> or <code>objects</code> are set and
+all outputs are reproducible: the same inputs produce byte for byte identical
+files.</p>
+<p>For anything these rules do not cover, <a href="./rules/blender_export.html">blender_export</a>
+runs an arbitrary script.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="rules"><a class="header" href="#rules">Rules</a></h1>
+<p>Each rule is defined in its own file under <code>@rules_blender//blender</code> and should
+be loaded from there. All public symbols are also re-exported from
+<code>@rules_blender//blender:defs.bzl</code>.</p>
+<h2 id="exporting"><a class="header" href="#exporting">Exporting</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>file</th><th>symbols</th><th>description</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_export.html">blender_export.bzl</a></td><td><code>blender_export</code></td><td>Run an arbitrary Blender script to produce outputs.</td></tr>
+<tr><td><a href="./rules/blender_gltf_export.html">blender_gltf_export.bzl</a></td><td><code>blender_gltf_export</code></td><td>Export to glTF 2.0 (<code>.glb</code> or <code>.gltf</code>).</td></tr>
+<tr><td><a href="./rules/blender_fbx_export.html">blender_fbx_export.bzl</a></td><td><code>blender_fbx_export</code></td><td>Export to FBX.</td></tr>
+<tr><td><a href="./rules/blender_obj_export.html">blender_obj_export.bzl</a></td><td><code>blender_obj_export</code></td><td>Export to Wavefront OBJ.</td></tr>
+<tr><td><a href="./rules/blender_usd_export.html">blender_usd_export.bzl</a></td><td><code>blender_usd_export</code></td><td>Export to USD (<code>.usdc</code>, <code>.usda</code> or <code>.usdz</code>).</td></tr>
+</tbody></table>
+</div>
+<h2 id="testing"><a class="header" href="#testing">Testing</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>file</th><th>symbols</th><th>description</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_test.html">blender_test.bzl</a></td><td><code>blender_test</code></td><td>Run a Blender script as a test.</td></tr>
+</tbody></table>
+</div>
+<h2 id="toolchains"><a class="header" href="#toolchains">Toolchains</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>file</th><th>symbols</th><th>description</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_toolchain.html">blender_toolchain.bzl</a></td><td><code>blender_toolchain</code>, <code>current_blender_bpy_library</code>, <code>BlenderToolchainInfo</code></td><td>Define Blender toolchains and access <code>bpy</code>.</td></tr>
+</tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_export</p>
 <p><a id="blender_export"></a></p>
 <h2 id="blender_export"><a class="header" href="#blender_export">blender_export</a></h2>
 <pre>
-load("@rules_blender//blender:defs.bzl", "blender_export")
+load("@rules_blender//blender:blender_export.bzl", "blender_export")
 
-blender_export(<a href="rules.html#blender_export-name">name</a>, <a href="rules.html#blender_export-data">data</a>, <a href="rules.html#blender_export-outs">outs</a>, <a href="rules.html#blender_export-args">args</a>, <a href="rules.html#blender_export-blend_file">blend_file</a>, <a href="rules.html#blender_export-out_dirs">out_dirs</a>, <a href="rules.html#blender_export-script">script</a>)
+blender_export(<a href="rules/blender_export.html#blender_export-name">name</a>, <a href="rules/blender_export.html#blender_export-data">data</a>, <a href="rules/blender_export.html#blender_export-outs">outs</a>, <a href="rules/blender_export.html#blender_export-args">args</a>, <a href="rules/blender_export.html#blender_export-blend_file">blend_file</a>, <a href="rules/blender_export.html#blender_export-out_dirs">out_dirs</a>, <a href="rules/blender_export.html#blender_export-script">script</a>)
 </pre>
 <p>A Bazel rule for exporting scenes from a <code>.blend</code> file.</p>
 <p><strong>ATTRIBUTES</strong></p>
@@ -183,18 +227,167 @@ blender_export(<a href="rules.html#blender_export-name">name</a>, <a href="rules
 <tr><td style="text-align: left"><a id="blender_export-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_export-data"></a>data</td><td style="text-align: left">Additional files associated with the <code>.blend</code> file.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_export-outs"></a>outs</td><td style="text-align: left">Output files produced by this target.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
-<tr><td style="text-align: left"><a id="blender_export-args"></a>args</td><td style="text-align: left">Any additional arguments to provide tot he export script</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_export-args"></a>args</td><td style="text-align: left">Any additional arguments to provide to the export script. These are passed as a flat list of alternating keys and values.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_export-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_export-out_dirs"></a>out_dirs</td><td style="text-align: left">Output directories produced by this target.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_export-script"></a>script</td><td style="text-align: left">The exporter script.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 </tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_gltf_export</p>
+<p><a id="blender_gltf_export"></a></p>
+<h2 id="blender_gltf_export"><a class="header" href="#blender_gltf_export">blender_gltf_export</a></h2>
+<pre>
+load("@rules_blender//blender:blender_gltf_export.bzl", "blender_gltf_export")
+
+blender_gltf_export(<a href="rules/blender_gltf_export.html#blender_gltf_export-name">name</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-data">data</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-out">out</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-animations">animations</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-apply_modifiers">apply_modifiers</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-blend_file">blend_file</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-cameras">cameras</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-collections">collections</a>,
+                    <a href="rules/blender_gltf_export.html#blender_gltf_export-custom_properties">custom_properties</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-draco">draco</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-format">format</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-lights">lights</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-objects">objects</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-operator_args">operator_args</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-scene">scene</a>, <a href="rules/blender_gltf_export.html#blender_gltf_export-y_up">y_up</a>)
+</pre>
+<p>Export a <code>.blend</code> file to <a href="https://www.khronos.org/gltf/">glTF 2.0</a>.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_gltf_export.bzl", "blender_gltf_export")
+
+blender_gltf_export(
+    name = "hero",
+    blend_file = "hero.blend",
+    collections = ["Export"],
+)
+</code></pre>
+<p>Outputs by <code>format</code> (each also available in an output group named <code>blender_export_{key}</code>):</p>
+<div class="table-wrapper"><table><thead><tr><th>format</th><th>outputs</th></tr></thead><tbody>
+<tr><td><code>glb</code></td><td><code>{out}.glb</code></td></tr>
+<tr><td><code>gltf</code></td><td><code>{out}.gltf</code>, <code>{out}.bin</code> and a <code>{out}_textures</code> directory</td></tr>
+</tbody></table>
 </div>
+<p><strong>ATTRIBUTES</strong></p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a id="blender_gltf_export-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-data"></a>data</td><td style="text-align: left">Additional files associated with the <code>.blend</code> file.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-out"></a>out</td><td style="text-align: left">The name of the output without an extension. Defaults to the name of the target.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-animations"></a>animations</td><td style="text-align: left">Export animations.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>True</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-apply_modifiers"></a>apply_modifiers</td><td style="text-align: left">Apply modifiers (excluding armatures) to meshes. Note that Blender does not apply modifiers to meshes with shape keys.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>True</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-cameras"></a>cameras</td><td style="text-align: left">Export cameras.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-collections"></a>collections</td><td style="text-align: left">The names of collections to export, including the objects of any child collections. If neither this nor <code>objects</code> is set, the entire scene is exported.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-custom_properties"></a>custom_properties</td><td style="text-align: left">Export custom properties as glTF extras.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-draco"></a>draco</td><td style="text-align: left">Compress meshes using Draco.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-format"></a>format</td><td style="text-align: left">The glTF flavor to produce.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"glb"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-lights"></a>lights</td><td style="text-align: left">Export punctual lights.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-objects"></a>objects</td><td style="text-align: left">The names of objects to export in addition to anything matched by <code>collections</code>.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-operator_args"></a>operator_args</td><td style="text-align: left">Additional arguments for the Blender export operator. Values are json encoded (e.g. <code>{"export_tangents": "true", "export_image_format": "\"WEBP\""}</code>) and take precedence over what other attributes set.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-scene"></a>scene</td><td style="text-align: left">The name of the scene to export. Defaults to whichever scene was active when the <code>.blend</code> file was saved.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_gltf_export-y_up"></a>y_up</td><td style="text-align: left">Convert to the glTF convention of +Y up.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>True</code></td></tr>
+</tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_fbx_export</p>
+<p><a id="blender_fbx_export"></a></p>
+<h2 id="blender_fbx_export"><a class="header" href="#blender_fbx_export">blender_fbx_export</a></h2>
+<pre>
+load("@rules_blender//blender:blender_fbx_export.bzl", "blender_fbx_export")
+
+blender_fbx_export(<a href="rules/blender_fbx_export.html#blender_fbx_export-name">name</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-data">data</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-out">out</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-animations">animations</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-apply_modifiers">apply_modifiers</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-axis_forward">axis_forward</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-axis_up">axis_up</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-blend_file">blend_file</a>,
+                   <a href="rules/blender_fbx_export.html#blender_fbx_export-collections">collections</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-embed_textures">embed_textures</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-global_scale">global_scale</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-objects">objects</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-operator_args">operator_args</a>, <a href="rules/blender_fbx_export.html#blender_fbx_export-scene">scene</a>)
+</pre>
+<p>Export a <code>.blend</code> file to a binary FBX file named <code>{out}.fbx</code>.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_fbx_export.bzl", "blender_fbx_export")
+
+blender_fbx_export(
+    name = "hero",
+    blend_file = "hero.blend",
+    collections = ["Export"],
+)
+</code></pre>
+<p><strong>ATTRIBUTES</strong></p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a id="blender_fbx_export-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-data"></a>data</td><td style="text-align: left">Additional files associated with the <code>.blend</code> file.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-out"></a>out</td><td style="text-align: left">The name of the output without an extension. Defaults to the name of the target.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-animations"></a>animations</td><td style="text-align: left">Bake and export animations.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>True</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-apply_modifiers"></a>apply_modifiers</td><td style="text-align: left">Apply modifiers (excluding armatures) to meshes.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>True</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-axis_forward"></a>axis_forward</td><td style="text-align: left">The forward axis of the exported file.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"-Z"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-axis_up"></a>axis_up</td><td style="text-align: left">The up axis of the exported file.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"Y"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-collections"></a>collections</td><td style="text-align: left">The names of collections to export, including the objects of any child collections. If neither this nor <code>objects</code> is set, the entire scene is exported.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-embed_textures"></a>embed_textures</td><td style="text-align: left">Embed textures in the FBX file. Textures must be available to the action via <code>data</code> or be packed in the <code>.blend</code> file. When disabled, textures are referred to by file name only.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-global_scale"></a>global_scale</td><td style="text-align: left">The scale to apply to all exported objects.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"1.0"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-objects"></a>objects</td><td style="text-align: left">The names of objects to export in addition to anything matched by <code>collections</code>.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-operator_args"></a>operator_args</td><td style="text-align: left">Additional arguments for the Blender export operator. Values are json encoded (e.g. <code>{"export_tangents": "true", "export_image_format": "\"WEBP\""}</code>) and take precedence over what other attributes set.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_fbx_export-scene"></a>scene</td><td style="text-align: left">The name of the scene to export. Defaults to whichever scene was active when the <code>.blend</code> file was saved.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+</tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_obj_export</p>
+<p><a id="blender_obj_export"></a></p>
+<h2 id="blender_obj_export"><a class="header" href="#blender_obj_export">blender_obj_export</a></h2>
+<pre>
+load("@rules_blender//blender:blender_obj_export.bzl", "blender_obj_export")
+
+blender_obj_export(<a href="rules/blender_obj_export.html#blender_obj_export-name">name</a>, <a href="rules/blender_obj_export.html#blender_obj_export-data">data</a>, <a href="rules/blender_obj_export.html#blender_obj_export-out">out</a>, <a href="rules/blender_obj_export.html#blender_obj_export-apply_modifiers">apply_modifiers</a>, <a href="rules/blender_obj_export.html#blender_obj_export-blend_file">blend_file</a>, <a href="rules/blender_obj_export.html#blender_obj_export-collections">collections</a>, <a href="rules/blender_obj_export.html#blender_obj_export-global_scale">global_scale</a>,
+                   <a href="rules/blender_obj_export.html#blender_obj_export-materials">materials</a>, <a href="rules/blender_obj_export.html#blender_obj_export-objects">objects</a>, <a href="rules/blender_obj_export.html#blender_obj_export-operator_args">operator_args</a>, <a href="rules/blender_obj_export.html#blender_obj_export-scene">scene</a>, <a href="rules/blender_obj_export.html#blender_obj_export-triangulate">triangulate</a>)
+</pre>
+<p>Export a <code>.blend</code> file to a Wavefront OBJ file named <code>{out}.obj</code>, with a <code>{out}.mtl</code> beside it when <code>materials</code> is enabled.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_obj_export.bzl", "blender_obj_export")
+
+blender_obj_export(
+    name = "crate",
+    blend_file = "crate.blend",
+    triangulate = True,
+)
+</code></pre>
+<p><strong>ATTRIBUTES</strong></p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a id="blender_obj_export-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-data"></a>data</td><td style="text-align: left">Additional files associated with the <code>.blend</code> file.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-out"></a>out</td><td style="text-align: left">The name of the output without an extension. Defaults to the name of the target.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-apply_modifiers"></a>apply_modifiers</td><td style="text-align: left">Apply modifiers to meshes.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>True</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-collections"></a>collections</td><td style="text-align: left">The names of collections to export, including the objects of any child collections. If neither this nor <code>objects</code> is set, the entire scene is exported.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-global_scale"></a>global_scale</td><td style="text-align: left">The scale to apply to all exported objects.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"1.0"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-materials"></a>materials</td><td style="text-align: left">Export materials to a <code>.mtl</code> file. Textures are referred to by file name only.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>True</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-objects"></a>objects</td><td style="text-align: left">The names of objects to export in addition to anything matched by <code>collections</code>.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-operator_args"></a>operator_args</td><td style="text-align: left">Additional arguments for the Blender export operator. Values are json encoded (e.g. <code>{"export_tangents": "true", "export_image_format": "\"WEBP\""}</code>) and take precedence over what other attributes set.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-scene"></a>scene</td><td style="text-align: left">The name of the scene to export. Defaults to whichever scene was active when the <code>.blend</code> file was saved.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_obj_export-triangulate"></a>triangulate</td><td style="text-align: left">Triangulate all faces.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+</tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_usd_export</p>
+<p><a id="blender_usd_export"></a></p>
+<h2 id="blender_usd_export"><a class="header" href="#blender_usd_export">blender_usd_export</a></h2>
+<pre>
+load("@rules_blender//blender:blender_usd_export.bzl", "blender_usd_export")
+
+blender_usd_export(<a href="rules/blender_usd_export.html#blender_usd_export-name">name</a>, <a href="rules/blender_usd_export.html#blender_usd_export-data">data</a>, <a href="rules/blender_usd_export.html#blender_usd_export-out">out</a>, <a href="rules/blender_usd_export.html#blender_usd_export-animations">animations</a>, <a href="rules/blender_usd_export.html#blender_usd_export-blend_file">blend_file</a>, <a href="rules/blender_usd_export.html#blender_usd_export-collections">collections</a>, <a href="rules/blender_usd_export.html#blender_usd_export-format">format</a>, <a href="rules/blender_usd_export.html#blender_usd_export-materials">materials</a>, <a href="rules/blender_usd_export.html#blender_usd_export-objects">objects</a>,
+                   <a href="rules/blender_usd_export.html#blender_usd_export-operator_args">operator_args</a>, <a href="rules/blender_usd_export.html#blender_usd_export-scene">scene</a>)
+</pre>
+<p>Export a <code>.blend</code> file to <a href="https://openusd.org/">USD</a> as <code>{out}.{format}</code>.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_usd_export.bzl", "blender_usd_export")
+
+blender_usd_export(
+    name = "level",
+    blend_file = "level.blend",
+    format = "usdz",
+)
+</code></pre>
+<p>Only <code>usdz</code> produces a self-contained file. Textures are not copied for <code>usdc</code> and <code>usda</code>, which refer to them where Blender found them.</p>
+<p><strong>ATTRIBUTES</strong></p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a id="blender_usd_export-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-data"></a>data</td><td style="text-align: left">Additional files associated with the <code>.blend</code> file.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-out"></a>out</td><td style="text-align: left">The name of the output without an extension. Defaults to the name of the target.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-animations"></a>animations</td><td style="text-align: left">Export animations as time samples.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-collections"></a>collections</td><td style="text-align: left">The names of collections to export, including the objects of any child collections. If neither this nor <code>objects</code> is set, the entire scene is exported.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-format"></a>format</td><td style="text-align: left">The USD file format to produce.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"usdc"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-materials"></a>materials</td><td style="text-align: left">Export materials.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>True</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-objects"></a>objects</td><td style="text-align: left">The names of objects to export in addition to anything matched by <code>collections</code>.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-operator_args"></a>operator_args</td><td style="text-align: left">Additional arguments for the Blender export operator. Values are json encoded (e.g. <code>{"export_tangents": "true", "export_image_format": "\"WEBP\""}</code>) and take precedence over what other attributes set.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_usd_export-scene"></a>scene</td><td style="text-align: left">The name of the scene to export. Defaults to whichever scene was active when the <code>.blend</code> file was saved.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+</tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_test</p>
 <p><a id="blender_test"></a></p>
 <h2 id="blender_test"><a class="header" href="#blender_test">blender_test</a></h2>
 <pre>
-load("@rules_blender//blender:defs.bzl", "blender_test")
+load("@rules_blender//blender:blender_test.bzl", "blender_test")
 
-blender_test(<a href="rules.html#blender_test-name">name</a>, <a href="rules.html#blender_test-data">data</a>, <a href="rules.html#blender_test-blend_file">blend_file</a>, <a href="rules.html#blender_test-script">script</a>)
+blender_test(<a href="rules/blender_test.html#blender_test-name">name</a>, <a href="rules/blender_test.html#blender_test-data">data</a>, <a href="rules/blender_test.html#blender_test-blend_file">blend_file</a>, <a href="rules/blender_test.html#blender_test-script">script</a>)
 </pre>
 <p>A Bazel test rule for performing checks on a <code>.blend</code> file.</p>
 <p><strong>ATTRIBUTES</strong></p>
@@ -204,13 +397,14 @@ blender_test(<a href="rules.html#blender_test-name">name</a>, <a href="rules.htm
 <tr><td style="text-align: left"><a id="blender_test-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to export from.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_test-script"></a>script</td><td style="text-align: left">The exporter script.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 </tbody></table>
-</div>
+</div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_toolchain</p>
 <p><a id="blender_toolchain"></a></p>
 <h2 id="blender_toolchain"><a class="header" href="#blender_toolchain">blender_toolchain</a></h2>
 <pre>
-load("@rules_blender//blender:defs.bzl", "blender_toolchain")
+load("@rules_blender//blender:blender_toolchain.bzl", "blender_toolchain")
 
-blender_toolchain(<a href="rules.html#blender_toolchain-name">name</a>, <a href="rules.html#blender_toolchain-blender">blender</a>, <a href="rules.html#blender_toolchain-bpy">bpy</a>, <a href="rules.html#blender_toolchain-is_local">is_local</a>)
+blender_toolchain(<a href="rules/blender_toolchain.html#blender_toolchain-name">name</a>, <a href="rules/blender_toolchain.html#blender_toolchain-blender">blender</a>, <a href="rules/blender_toolchain.html#blender_toolchain-bpy">bpy</a>, <a href="rules/blender_toolchain.html#blender_toolchain-is_local">is_local</a>)
 </pre>
 <p>Define a toolchain for Blender rules.</p>
 <p><strong>ATTRIBUTES</strong></p>
@@ -219,6 +413,36 @@ blender_toolchain(<a href="rules.html#blender_toolchain-name">name</a>, <a href=
 <tr><td style="text-align: left"><a id="blender_toolchain-blender"></a>blender</td><td style="text-align: left">The path to a Blender binary.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-bpy"></a>bpy</td><td style="text-align: left">The label to a <a href="https://docs.blender.org/api/current/index.html">Blender Python API, <code>bpy</code></a> target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by a host installed Blender.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+</tbody></table>
+</div>
+<p><a id="current_blender_bpy_library"></a></p>
+<h2 id="current_blender_bpy_library"><a class="header" href="#current_blender_bpy_library">current_blender_bpy_library</a></h2>
+<pre>
+load("@rules_blender//blender:blender_toolchain.bzl", "current_blender_bpy_library")
+
+current_blender_bpy_library(<a href="rules/blender_toolchain.html#current_blender_bpy_library-name">name</a>)
+</pre>
+<p>A rule for exposing the <a href="https://docs.blender.org/api/current/index.html">Blender Python API, <code>bpy</code></a></p>
+<p><strong>ATTRIBUTES</strong></p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a id="current_blender_bpy_library-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+</tbody></table>
+</div>
+<p><a id="BlenderToolchainInfo"></a></p>
+<h2 id="blendertoolchaininfo"><a class="header" href="#blendertoolchaininfo">BlenderToolchainInfo</a></h2>
+<pre>
+load("@rules_blender//blender:blender_toolchain.bzl", "BlenderToolchainInfo")
+
+BlenderToolchainInfo(<a href="rules/blender_toolchain.html#BlenderToolchainInfo-all_files">all_files</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-blender">blender</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-bpy">bpy</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-is_local">is_local</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-template_vars">template_vars</a>)
+</pre>
+<p>TODO</p>
+<p><strong>FIELDS</strong></p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-all_files"></a>all_files</td><td style="text-align: left">Depset[File]: All source files needed for blender actions.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-blender"></a>blender</td><td style="text-align: left">FileToRun: The blender executable.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-bpy"></a>bpy</td><td style="text-align: left">Target: The <code>bpy</code> <code>py_library</code> target.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by host-installed blender.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-template_vars"></a>template_vars</td><td style="text-align: left">TemplateVariableInfo: Expandable template variables.</td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
 <p>Blender bzlmod extensions</p>
