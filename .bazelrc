@@ -32,6 +32,12 @@ build --incompatible_autoload_externally=
 # Avoid building runfile links which can be slow for runfiles heavy rules like Python.
 build --nobuild_runfile_links
 
+# Disable network access in sandboxes by default.
+build --sandbox_default_allow_network=false
+
+# https://github.com/bazelbuild/bazel/issues/19981
+common --incompatible_auto_exec_groups
+
 ###############################################################################
 ## Configuration Flags
 ###############################################################################

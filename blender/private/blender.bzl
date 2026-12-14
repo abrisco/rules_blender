@@ -51,6 +51,25 @@ _blender_script_main_finder_aspect = aspect(
 )
 
 def _generate_process_wrapper(*, ctx, blender_toolchain, script_info, is_test = False):
+    """Create what's needed to run a script in Blender.
+
+    Args:
+        ctx (ctx): The rule's context object.
+        blender_toolchain (BlenderToolchainInfo): The current Blender toolchain.
+        script_info (struct): The script to run. See `_get_script_attr`.
+        is_test (bool): Whether the process wrapper is the executable of a
+            test instead of something for an action to run.
+
+    Returns:
+        struct: For tests, a struct with the following fields:
+            - executable (File): The executable of the test.
+            - runfiles (Runfiles): Everything the executable needs to run.
+
+            For actions, see `py_venv_common.create_venv_action`:
+            - executable (File|str): The interpreter to run the action with.
+            - arguments (list[Args]): Arguments which must come before any others.
+            - tools (depset[File]): Everything the process wrapper needs to run.
+    """
     venv_toolchain = py_venv_common.get_toolchain(ctx, cfg = "exec")
 
     process_wrapper_main = ctx.attr._process_wrapper[BlenderScriptInfo].main
@@ -75,17 +94,30 @@ def _generate_process_wrapper(*, ctx, blender_toolchain, script_info, is_test = 
         dep_info = dep_info,
     )
 
-    executable, runfiles = py_venv_common.create_venv_entrypoint(
+    runfiles = dep_info.runfiles.merge(ctx.runfiles(transitive_files = blender_toolchain.all_files))
+
+    if is_test:
+        executable, runfiles = py_venv_common.create_venv_entrypoint(
+            ctx = ctx,
+            venv_toolchain = venv_toolchain,
+            py_info = py_info,
+            main = process_wrapper_main,
+            runfiles = runfiles,
+        )
+        return struct(
+            executable = executable,
+            runfiles = runfiles,
+        )
+
+    # No paths are written into anything this creates. They're all passed
+    # as arguments which Bazel is able to rewrite (see `supports-path-mapping`).
+    return py_venv_common.create_venv_action(
         ctx = ctx,
         venv_toolchain = venv_toolchain,
         py_info = py_info,
         main = process_wrapper_main,
-        runfiles = dep_info.runfiles.merge(ctx.runfiles(transitive_files = blender_toolchain.all_files)),
-        use_runfiles_in_entrypoint = True if is_test else False,
-        force_runfiles = False if is_test else True,
+        runfiles = runfiles,
     )
-
-    return executable, runfiles
 
 def _blend_inputs(ctx):
     """Collect every file the `.blend` file of a target is allowed to refer to.
@@ -106,11 +138,34 @@ def _blend_inputs(ctx):
 def _declared_input(file):
     return "{}\t{}".format(file.short_path, file.path)
 
-def _write_declared_inputs(*, ctx, blend_inputs):
-    """Write a file listing everything a `.blend` file is allowed to refer to.
+def _declared_inputs_args(*, ctx, blend_inputs):
+    """Create arguments listing everything a `.blend` file is allowed to refer to.
 
     The process wrapper stages each file at its runfiles path so that source
     files and generated files can refer to one another by relative path.
+
+    The list is passed as a params file of the action which uses it, and not
+    written by some other action, so that the paths within it are subject to
+    path mapping (`--experimental_output_paths=strip`).
+
+    Args:
+        ctx (ctx): The rule's context object.
+        blend_inputs (depset): See `_blend_inputs`.
+
+    Returns:
+        Args: A params file with one `short_path<TAB>path` pair per line.
+    """
+    args = ctx.actions.args()
+    args.set_param_file_format("multiline")
+    args.use_param_file("--declared_inputs=%s", use_always = True)
+    args.add_all(blend_inputs, map_each = _declared_input, expand_directories = False)
+    return args
+
+def _write_declared_inputs(*, ctx, blend_inputs):
+    """Write a file listing everything a `.blend` file is allowed to refer to.
+
+    This is for tests, where files are located by their `short_path` alone.
+    Actions use `_declared_inputs_args`.
 
     Args:
         ctx (ctx): The rule's context object.
@@ -170,7 +225,6 @@ def _run_export(*, ctx, script_info, output_map, export_args):
         ))
 
     blend_inputs = _blend_inputs(ctx)
-    declared_inputs = _write_declared_inputs(ctx = ctx, blend_inputs = blend_inputs)
 
     args = ctx.actions.args()
     args.add("--blender", blender_toolchain.blender)
@@ -178,31 +232,38 @@ def _run_export(*, ctx, script_info, output_map, export_args):
     args.add("--workspace_name", ctx.workspace_name)
     args.add("--main", script_info.main)
     args.add("--python_version", blender_toolchain.python_version)
-    args.add("--declared_inputs", declared_inputs)
     args.add("--strict_deps", ctx.attr._strict_deps[BuildSettingInfo].value)
     args.add("--absolute_paths", ctx.attr._absolute_paths[BuildSettingInfo].value)
     args.add_all(output_map.items(), map_each = _output_map)
     args.add("--export_args", json.encode(export_args))
 
-    execution_requirements = {}
-    if blender_toolchain.is_local:
-        execution_requirements["no-remote"] = "1"
-
-    executable, runfiles = _generate_process_wrapper(
+    process_wrapper = _generate_process_wrapper(
         ctx = ctx,
         script_info = script_info,
         blender_toolchain = blender_toolchain,
     )
 
+    # Path mapping (`--experimental_output_paths=strip`) requires that Bazel is
+    # able to rewrite every path the action is given. All paths here are
+    # passed as `File` objects or read from `File.path` in a `map_each`
+    # callback and no paths are written into anything the action reads.
+    execution_requirements = {"supports-path-mapping": "1"}
+    if blender_toolchain.is_local:
+        execution_requirements["no-remote"] = "1"
+
     outputs = list(output_map.values())
 
     ctx.actions.run(
         mnemonic = "BlenderExport",
-        executable = executable,
-        arguments = [args],
+        executable = process_wrapper.executable,
+        arguments = process_wrapper.arguments + [
+            args,
+            _declared_inputs_args(ctx = ctx, blend_inputs = blend_inputs),
+        ],
         outputs = outputs,
-        inputs = depset([declared_inputs], transitive = [blend_inputs]),
-        tools = runfiles.files,
+        inputs = blend_inputs,
+        tools = process_wrapper.tools,
+        toolchain = TOOLCHAIN_TYPE,
         execution_requirements = execution_requirements,
     )
 
@@ -375,12 +436,14 @@ def _blender_test_impl(ctx):
     if blender_toolchain.is_local:
         execution_requirements["no-remote"] = "1"
 
-    executable, runfiles = _generate_process_wrapper(
+    process_wrapper = _generate_process_wrapper(
         ctx = ctx,
         blender_toolchain = blender_toolchain,
         script_info = script_info,
         is_test = True,
     )
+    executable = process_wrapper.executable
+    runfiles = process_wrapper.runfiles
 
     transitive_files = [depset([args_file, declared_inputs]), blend_inputs]
     for target in ctx.attr.data + [ctx.attr.blend_file]:
