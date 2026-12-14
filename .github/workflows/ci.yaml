@@ -77,6 +77,7 @@ jobs:
           echo "startup --output_user_root=D:/bzl" > ./user.bazelrc
         if: startswith(runner.os, 'Windows')
       - name: Setup Bazelrc
+        working-directory: "${{ github.workspace }}/examples"
         run: |
           echo "common --keep_going" >> ./user.bazelrc
 
@@ -116,6 +117,7 @@ jobs:
           echo "startup --output_user_root=D:/bzl" > ./user.bazelrc
         if: startswith(runner.os, 'Windows')
       - name: Setup Bazelrc
+        working-directory: "${{ github.workspace }}/gazelle"
         run: |
           echo "common --keep_going" >> ./user.bazelrc
 
@@ -128,6 +130,48 @@ jobs:
         working-directory: "${{ github.workspace }}/gazelle"
         run: bazel $env:BAZEL_STARTUP_FLAGS test //...
         if: startswith(runner.os, 'Windows')
+
+  # Path mapping removes the configuration from output paths (e.g.
+  # `bazel-out/cfg/bin`), which only works for actions that never write a
+  # path somewhere Bazel is unable to rewrite it.
+  ci-path-mapping:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - ubuntu-24.04
+        workspace:
+          - "."
+          - examples
+          - gazelle
+    defaults:
+      run:
+        working-directory: "${{ github.workspace }}/${{ matrix.workspace }}"
+    steps:
+      # Checkout the code
+      - uses: actions/checkout@v4
+      - uses: bazel-contrib/setup-bazel@0.14.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-path-mapping
+          repository-cache: true
+
+      - name: Setup Bazelrc
+        run: |
+          echo "common --keep_going" >> ./user.bazelrc
+          echo "common --experimental_output_paths=strip" >> ./user.bazelrc
+      # `rules_rust` (used to build the docs) passes the linker of
+      # `apple_support` to rustc by a path which is not rewritten.
+      - name: Setup Bazelrc (rules_rust)
+        run: |
+          echo "common --modify_execution_info=Rustc=-supports-path-mapping" >> ./user.bazelrc
+        if: matrix.workspace == '.'
+
+      # Build and Test the code
+      - name: Test
+        run: bazel ${BAZEL_STARTUP_FLAGS[@]} test //...
 
   ci-format:
     runs-on: ubuntu-24.04

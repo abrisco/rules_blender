@@ -32,6 +32,9 @@ build --incompatible_autoload_externally=
 # Avoid building runfile links which can be slow for runfiles heavy rules like Python.
 build --nobuild_runfile_links
 
+# https://github.com/bazelbuild/bazel/issues/19981
+common --incompatible_auto_exec_groups
+
 ###############################################################################
 ## Custom user flags
 ##

@@ -1,6 +1,7 @@
 """The process wrapper for `BlenderExport` actions in Bazel."""
 
 import argparse
+import atexit
 import json
 import logging
 import os
@@ -205,6 +206,41 @@ def explain_python_mismatch(site_dirs: Sequence[Path], python_version: str) -> N
     )
     for extension in extensions:
         print(f"  {extension}", file=sys.stderr)
+
+
+def create_tmp_dir(outputs: Sequence[Path], is_test: bool) -> Path:
+    """Create a directory unique to the current invocation.
+
+    The `.blend` file and everything it refers to are staged in this directory
+    and exporters are known to write the location of files like textures into
+    their outputs, relative to the output where possible. A randomly named
+    directory would therefore make outputs differ on every run. For actions
+    the directory is instead created beside the first output, a location which
+    is unique to the action and the same relative to its outputs on every
+    machine, in every sandbox and with or without path mapping.
+
+    Args:
+        outputs: The outputs of the action, if any.
+        is_test: Whether or not the current invocation is a test.
+
+    Returns:
+        An empty directory.
+    """
+    if is_test or not outputs:
+        return Path(tempfile.mkdtemp(prefix="bzlblend-", dir=os.getenv("TEST_TMPDIR")))
+
+    output = Path(os.path.abspath(outputs[0]))
+    tmp_dir = output.with_name(output.name + ".bzlblend")
+    if tmp_dir.exists():
+        shutil.rmtree(tmp_dir)
+    tmp_dir.mkdir(parents=True)
+
+    # The directory is not an output of the action so must not outlive it,
+    # however the action ends, when it's not running in a sandbox.
+    if RULES_BLENDER_DEBUG not in os.environ:
+        atexit.register(shutil.rmtree, tmp_dir, ignore_errors=True)
+
+    return tmp_dir
 
 
 def blender_environ(
@@ -472,7 +508,7 @@ def main() -> None:
 
     args = parse_args(argv, use_runfiles)
 
-    tmp_dir = Path(tempfile.mkdtemp(prefix="bzlblend-", dir=os.getenv("TEST_TMPDIR")))
+    tmp_dir = create_tmp_dir([path for _, path in args.outputs], is_test)
 
     args_data = {
         "outputs": {key: str(path) for key, path in args.outputs},
@@ -529,8 +565,6 @@ def main() -> None:
     deps_report = tmp_dir / DEPS_REPORT_NAME
     if deps_report.exists():
         print(deps_report.read_text(encoding="utf-8"), file=sys.stderr)
-
-    shutil.rmtree(tmp_dir)
 
 
 if __name__ == "__main__":
