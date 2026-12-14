@@ -5,6 +5,7 @@ exports_files([
     "blender_export.bzl",
     "blender_fbx_export.bzl",
     "blender_gltf_export.bzl",
+    "blender_library.bzl",
     "blender_obj_export.bzl",
     "blender_test.bzl",
     "blender_toolchain.bzl",

@@ -1,0 +1,42 @@
+load("@gazelle//:def.bzl", "gazelle_generation_test")
+load("@rules_go//go:def.bzl", "go_library")
+load("//private:blender_runtime.bzl", "blender_runtime")
+
+# Blender is used to read `.blend` files so it's a runtime dependency of the
+# extension. The version is determined by `@rules_blender//blender/settings:version`.
+blender_runtime(
+    name = "blender_runtime",
+    package = "blender",
+)
+
+go_library(
+    name = "blender",
+    srcs = [
+        "generate.go",
+        "inspect.go",
+        "lang.go",
+        "resolve.go",
+        "visibility.go",
+        ":blender_runtime",
+    ],
+    data = [":blender_runtime"],
+    embedsrcs = ["refs_server.py"],
+    importpath = "github.com/abrisco/rules_blender/gazelle/language/blender",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@gazelle//config",
+        "@gazelle//label",
+        "@gazelle//language",
+        "@gazelle//repo",
+        "@gazelle//resolve",
+        "@gazelle//rule",
+        "@rules_go//go/runfiles",
+    ],
+)
+
+gazelle_generation_test(
+    name = "generation_test",
+    size = "medium",
+    gazelle_binary = "//:gazelle_blender",
+    test_data = glob(["testdata/**"]),
+)

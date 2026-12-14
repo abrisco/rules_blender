@@ -1,0 +1,14 @@
+load("//blender:blender_library.bzl", "blender_library")
+
+exports_files([
+    "crate.blend",
+    "textures/checker.png",
+])
+
+# A textured mesh in a collection named `Crate`.
+blender_library(
+    name = "crate",
+    blend_file = "crate.blend",
+    data = ["textures/checker.png"],
+    visibility = ["//blender/private/tests/library_test:__subpackages__"],
+)

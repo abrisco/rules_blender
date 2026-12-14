@@ -1,0 +1,8 @@
+load("@rules_blender//blender:blender_library.bzl", "blender_library")
+
+blender_library(
+    name = "level",
+    blend_file = "level.blend",
+    visibility = ["//world:__pkg__"],
+    deps = ["//props:wooden_crate"],
+)

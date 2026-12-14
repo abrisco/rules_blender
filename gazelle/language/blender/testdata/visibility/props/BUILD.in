@@ -1,0 +1,7 @@
+load("@rules_blender//blender:blender_library.bzl", "blender_library")
+
+blender_library(
+    name = "crate",
+    blend_file = "crate.blend",
+    visibility = ["//other:__pkg__"],
+)

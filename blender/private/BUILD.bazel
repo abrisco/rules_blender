@@ -15,9 +15,18 @@ py_library(
     deps = ["//blender:current_bpy"],
 )
 
+# This script runs within Blender and is located by the process wrapper as a
+# sibling file. This target exists so the script is covered by linters.
+py_library(
+    name = "blend_deps_check",
+    srcs = ["blend_deps_check.py"],
+    deps = ["//blender:current_bpy"],
+)
+
 py_binary(
     name = "export_process_wrapper",
     srcs = ["export_process_wrapper.py"],
+    data = ["blend_deps_check.py"],
     visibility = ["//visibility:public"],
     deps = ["@rules_venv//python/runfiles"],
 )
@@ -28,6 +37,7 @@ bzl_library(
     visibility = ["//blender:__pkg__"],
     deps = [
         "@apple_support//tools/http_dmg",
+        "@bazel_skylib//rules:common_settings",
         "@rules_venv//python:defs_bzl",
     ],
 )

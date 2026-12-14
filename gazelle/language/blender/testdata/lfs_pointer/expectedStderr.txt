@@ -1,0 +1,3 @@
+gazelle: gazelle_blender: the following files are Git LFS pointers. Run `git lfs pull` to download them:
+  hero.blend
+  props/barrel.blend

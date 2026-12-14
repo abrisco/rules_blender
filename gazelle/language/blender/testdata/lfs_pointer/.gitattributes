@@ -1,0 +1,4 @@
+# These are intentionally Git LFS pointers so must not be treated as files
+# that are tracked by Git LFS.
+hero.blend -filter -diff -merge text eol=lf
+props/barrel.blend -filter -diff -merge text eol=lf

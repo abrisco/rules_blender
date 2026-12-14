@@ -6,6 +6,7 @@ _RULES_BZL_FILES = [
     "blender_export",
     "blender_fbx_export",
     "blender_gltf_export",
+    "blender_library",
     "blender_obj_export",
     "blender_test",
     "blender_toolchain",

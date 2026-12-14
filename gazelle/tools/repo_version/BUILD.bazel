@@ -1,0 +1,32 @@
+load("@bazel_skylib//rules:diff_test.bzl", "diff_test")
+load("@bazel_skylib//rules:write_file.bzl", "write_file")
+load("@rules_blender//:version.bzl", "VERSION")
+
+# `gazelle_blender` is released together with `rules_blender` so the versions
+# of the two modules must match.
+
+write_file(
+    name = "gazelle_blender_version",
+    out = "gazelle_blender_version.txt",
+    content = [
+        module_version(),
+        "",
+    ],
+    newline = "unix",
+)
+
+write_file(
+    name = "rules_blender_version",
+    out = "rules_blender_version.txt",
+    content = [
+        VERSION,
+        "",
+    ],
+    newline = "unix",
+)
+
+diff_test(
+    name = "version_test",
+    file1 = ":gazelle_blender_version",
+    file2 = ":rules_blender_version",
+)
