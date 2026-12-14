@@ -1,7 +1,9 @@
 """blender_export"""
 
+load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load("@rules_venv//python:py_info.bzl", "PyInfo")
 load("@rules_venv//python/venv:defs.bzl", "py_venv_common")
+load(":library.bzl", "BlendInfo")
 load(":toolchain.bzl", "TOOLCHAIN_TYPE")
 
 BlenderScriptInfo = provider(
@@ -85,6 +87,45 @@ def _generate_process_wrapper(*, ctx, blender_toolchain, script_info, is_test = 
 
     return executable, runfiles
 
+def _blend_inputs(ctx):
+    """Collect every file the `.blend` file of a target is allowed to refer to.
+
+    Args:
+        ctx (ctx): The rule's context object.
+
+    Returns:
+        depset: The `.blend` file and everything declared alongside it.
+    """
+    transitive = []
+    if BlendInfo in ctx.attr.blend_file:
+        info = ctx.attr.blend_file[BlendInfo]
+        transitive.extend([info.transitive_blend_files, info.transitive_data])
+
+    return depset([ctx.file.blend_file] + ctx.files.data, transitive = transitive)
+
+def _declared_input(file):
+    return "{}\t{}".format(file.short_path, file.path)
+
+def _write_declared_inputs(*, ctx, blend_inputs):
+    """Write a file listing everything a `.blend` file is allowed to refer to.
+
+    The process wrapper stages each file at its runfiles path so that source
+    files and generated files can refer to one another by relative path.
+
+    Args:
+        ctx (ctx): The rule's context object.
+        blend_inputs (depset): See `_blend_inputs`.
+
+    Returns:
+        File: The file, with one `short_path<TAB>path` pair per line.
+    """
+    output = ctx.actions.declare_file("{}.blend_inputs.txt".format(ctx.label.name))
+    args = ctx.actions.args()
+    args.set_param_file_format("multiline")
+    args.add_all(blend_inputs, map_each = _declared_input, expand_directories = False)
+    ctx.actions.write(output, args)
+    return output
+
 def _output_map(value):
     key, file = value
     return "--output={}:{}".format(key, file.path)
@@ -128,13 +169,18 @@ def _run_export(*, ctx, script_info, output_map, export_args):
             ctx.label,
         ))
 
-    inputs = [ctx.file.blend_file] + ctx.files.data
+    blend_inputs = _blend_inputs(ctx)
+    declared_inputs = _write_declared_inputs(ctx = ctx, blend_inputs = blend_inputs)
 
     args = ctx.actions.args()
     args.add("--blender", blender_toolchain.blender)
-    args.add("--blend_file", ctx.file.blend_file)
+    args.add("--blend_file", ctx.file.blend_file.short_path)
+    args.add("--workspace_name", ctx.workspace_name)
     args.add("--main", script_info.main)
     args.add("--python_version", blender_toolchain.python_version)
+    args.add("--declared_inputs", declared_inputs)
+    args.add("--strict_deps", ctx.attr._strict_deps[BuildSettingInfo].value)
+    args.add("--absolute_paths", ctx.attr._absolute_paths[BuildSettingInfo].value)
     args.add_all(output_map.items(), map_each = _output_map)
     args.add("--export_args", json.encode(export_args))
 
@@ -155,7 +201,7 @@ def _run_export(*, ctx, script_info, output_map, export_args):
         executable = executable,
         arguments = [args],
         outputs = outputs,
-        inputs = depset(inputs),
+        inputs = depset([declared_inputs], transitive = [blend_inputs]),
         tools = runfiles.files,
         execution_requirements = execution_requirements,
     )
@@ -202,19 +248,25 @@ def _blender_export_impl(ctx):
 
 _BASE_ATTRS = {
     "blend_file": attr.label(
-        doc = "The `.blend` file to export from.",
+        doc = "The `.blend` file to load. Either a file (source or generated) or a `blender_library`, which also provides the files the `.blend` file refers to.",
         allow_single_file = [".blend"],
         mandatory = True,
     ),
     "data": attr.label_list(
-        doc = "Additional files associated with the `.blend` file.",
+        doc = "Additional files the `.blend` file refers to (e.g. image textures or other `.blend` files it links to).",
         allow_files = True,
+    ),
+    "_absolute_paths": attr.label(
+        default = Label("//blender/settings:absolute_paths"),
     ),
     "_process_wrapper": attr.label(
         cfg = "exec",
         executable = True,
         aspects = [_blender_script_main_finder_aspect],
         default = Label("//blender/private:export_process_wrapper"),
+    ),
+    "_strict_deps": attr.label(
+        default = Label("//blender/settings:strict_deps"),
     ),
 } | py_venv_common.create_venv_attrs()
 
@@ -304,9 +356,16 @@ def _blender_test_impl(ctx):
     args = ctx.actions.args()
     args.set_param_file_format("multiline")
     args.add("--blender", _rlocationpath(blender_toolchain.blender, ctx.workspace_name))
-    args.add("--blend_file", _rlocationpath(ctx.file.blend_file, ctx.workspace_name))
+    args.add("--blend_file", ctx.file.blend_file.short_path)
+    args.add("--workspace_name", ctx.workspace_name)
+    blend_inputs = _blend_inputs(ctx)
+    declared_inputs = _write_declared_inputs(ctx = ctx, blend_inputs = blend_inputs)
+
     args.add("--main", _rlocationpath(script_info.main, ctx.workspace_name))
     args.add("--python_version", blender_toolchain.python_version)
+    args.add("--declared_inputs", _rlocationpath(declared_inputs, ctx.workspace_name))
+    args.add("--strict_deps", ctx.attr._strict_deps[BuildSettingInfo].value)
+    args.add("--absolute_paths", ctx.attr._absolute_paths[BuildSettingInfo].value)
     args.add("--export_args", json.encode(ctx.attr.args))
 
     args_file = ctx.actions.declare_file("{}.args.txt".format(ctx.label.name))
@@ -323,7 +382,7 @@ def _blender_test_impl(ctx):
         is_test = True,
     )
 
-    transitive_files = [depset([args_file])]
+    transitive_files = [depset([args_file, declared_inputs]), blend_inputs]
     for target in ctx.attr.data + [ctx.attr.blend_file]:
         if DefaultInfo in target:
             transitive_files.append(target[DefaultInfo].files)

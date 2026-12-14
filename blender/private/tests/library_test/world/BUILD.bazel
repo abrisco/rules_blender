@@ -1,0 +1,9 @@
+load("//blender:blender_library.bzl", "blender_library")
+
+# Links the `Level` collection of `level.blend` which itself links `crate.blend`.
+blender_library(
+    name = "world",
+    blend_file = "world.blend",
+    visibility = ["//blender/private/tests/library_test:__subpackages__"],
+    deps = ["//blender/private/tests/library_test:level"],
+)

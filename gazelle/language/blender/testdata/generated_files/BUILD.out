@@ -1,0 +1,25 @@
+load("@rules_blender//blender:blender_library.bzl", "blender_library")
+
+genrule(
+    name = "bake",
+    srcs = ["//props:crate.blend"],
+    outs = [
+        "baked/crate.blend",
+        "baked/label.png",
+        "baked/textures/checker.png",
+    ],
+    cmd = "exit 1",
+)
+
+blender_library(
+    name = "baked_crate",
+    blend_file = "baked/crate.blend",
+    data = ["baked/textures/checker.png"],
+)
+
+blender_library(
+    name = "scene",
+    blend_file = "scene.blend",
+    data = ["baked/label.png"],
+    deps = [":baked_crate"],
+)

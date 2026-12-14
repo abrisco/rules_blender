@@ -1,0 +1,13 @@
+load("@rules_blender//blender:blender_library.bzl", "blender_library")
+
+blender_library(
+    name = "wooden_crate",
+    blend_file = "crate.blend",
+    visibility = ["//:__subpackages__"],
+)
+
+blender_library(
+    name = "removed",
+    blend_file = "removed.blend",
+    visibility = ["//visibility:public"],
+)

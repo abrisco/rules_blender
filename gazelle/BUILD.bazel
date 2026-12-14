@@ -1,0 +1,9 @@
+load("@gazelle//:def.bzl", "gazelle_binary")
+
+# A Gazelle binary with only the Blender extension. Most repositories will
+# instead add `//language/blender` to the `languages` of their own binary.
+gazelle_binary(
+    name = "gazelle_blender",
+    languages = ["//language/blender"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,83 @@
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@bazel_skylib//rules:copy_file.bzl", "copy_file")
+load("@rules_venv//python:py_binary.bzl", "py_binary")
+load("//blender:blender_gltf_export.bzl", "blender_gltf_export")
+load("//blender:blender_library.bzl", "blender_library")
+load("//blender:blender_test.bzl", "blender_test")
+
+# Links the `Crate` collection of `props/crate.blend`.
+blender_library(
+    name = "level",
+    blend_file = "level.blend",
+    visibility = ["//blender/private/tests/library_test:__subpackages__"],
+    deps = ["//blender/private/tests/library_test/props:crate"],
+)
+
+# A generated `.blend` file which links a source `.blend` file.
+copy_file(
+    name = "level_copy_blend",
+    src = "level.blend",
+    out = "level_copy.blend",
+)
+
+blender_library(
+    name = "level_copy",
+    blend_file = "level_copy.blend",
+    deps = ["//blender/private/tests/library_test/props:crate"],
+)
+
+py_binary(
+    name = "linked_data_tester",
+    testonly = True,
+    srcs = ["linked_data_tester.py"],
+    visibility = ["//blender/private/tests/library_test:__subpackages__"],
+    deps = ["//blender:current_bpy"],
+)
+
+# `world.blend` is two links away from the mesh and texture being tested.
+blender_test(
+    name = "world_test",
+    blend_file = "//blender/private/tests/library_test/world",
+    script = ":linked_data_tester",
+)
+
+blender_test(
+    name = "level_test",
+    blend_file = ":level",
+    script = ":linked_data_tester",
+)
+
+blender_test(
+    name = "level_copy_test",
+    blend_file = ":level_copy",
+    script = ":linked_data_tester",
+)
+
+blender_gltf_export(
+    name = "level_copy_glb",
+    blend_file = ":level_copy",
+)
+
+blender_gltf_export(
+    name = "world_glb",
+    blend_file = "//blender/private/tests/library_test/world",
+)
+
+# Files a `.blend` file refers to can also be passed directly.
+blender_gltf_export(
+    name = "level_glb",
+    blend_file = "level.blend",
+    data = [
+        "//blender/private/tests/library_test/props:crate.blend",
+        "//blender/private/tests/library_test/props:textures/checker.png",
+    ],
+)
+
+build_test(
+    name = "build_test",
+    targets = [
+        ":level_copy_glb",
+        ":level_glb",
+        ":world_glb",
+    ],
+)

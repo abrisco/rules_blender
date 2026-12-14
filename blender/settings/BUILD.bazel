@@ -11,6 +11,32 @@ string_flag(
     visibility = ["//visibility:public"],
 )
 
+# Controls what happens when a `.blend` file refers to a file by absolute path.
+# Absolute paths lead to different files on different machines so they're an
+# error unless set to `allow`.
+string_flag(
+    name = "absolute_paths",
+    build_setting_default = "error",
+    values = [
+        "error",
+        "allow",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# Controls what happens when a `.blend` file refers to a file (e.g. a texture or
+# another `.blend` file) which is not an input of the action that's loading it.
+string_flag(
+    name = "strict_deps",
+    build_setting_default = "error",
+    values = [
+        "error",
+        "warn",
+        "off",
+    ],
+    visibility = ["//visibility:public"],
+)
+
 [
     config_setting(
         name = "version_{}".format(version),

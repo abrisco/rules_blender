@@ -1,0 +1,7 @@
+load("@rules_blender//blender:blender_library.bzl", "blender_library")
+
+blender_library(
+    name = "world",
+    blend_file = "world.blend",
+    deps = ["//:level"],
+)

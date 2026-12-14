@@ -1,0 +1,8 @@
+load("@rules_blender//blender:blender_library.bzl", "blender_library")
+
+blender_library(
+    name = "wooden_crate",
+    blend_file = "crate.blend",
+    data = ["textures/checker.png"],
+    visibility = ["//:__subpackages__"],
+)

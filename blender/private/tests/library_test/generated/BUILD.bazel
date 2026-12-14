@@ -1,0 +1,60 @@
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@bazel_skylib//rules:copy_file.bzl", "copy_file")
+load("//blender:blender_gltf_export.bzl", "blender_gltf_export")
+load("//blender:blender_library.bzl", "blender_library")
+load("//blender:blender_test.bzl", "blender_test")
+
+# `scene.blend` is the only file of this package that is checked in. The files
+# it refers to are under `baked`, all of which are outputs of other rules.
+
+copy_file(
+    name = "baked_crate_blend",
+    src = "//blender/private/tests/library_test/props:crate.blend",
+    out = "baked/crate.blend",
+)
+
+copy_file(
+    name = "baked_crate_texture",
+    src = "//blender/private/tests/library_test/props:textures/checker.png",
+    out = "baked/textures/checker.png",
+)
+
+copy_file(
+    name = "baked_label",
+    src = "//blender/private/tests/library_test/props:textures/checker.png",
+    out = "baked/label.png",
+)
+
+# A generated `.blend` file which uses a generated texture.
+blender_library(
+    name = "baked_crate",
+    blend_file = "baked/crate.blend",
+    data = ["baked/textures/checker.png"],
+)
+
+# A source `.blend` file which links a generated `.blend` file and uses a
+# generated texture.
+blender_library(
+    name = "scene",
+    blend_file = "scene.blend",
+    data = ["baked/label.png"],
+    deps = [":baked_crate"],
+)
+
+blender_test(
+    name = "scene_test",
+    blend_file = ":scene",
+    script = "//blender/private/tests/library_test:linked_data_tester",
+)
+
+blender_gltf_export(
+    name = "scene_glb",
+    blend_file = ":scene",
+)
+
+build_test(
+    name = "build_test",
+    targets = [
+        ":scene_glb",
+    ],
+)

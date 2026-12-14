@@ -1,0 +1,17 @@
+"""gazelle_blender"""
+
+module(
+    name = "gazelle_blender",
+    version = "0.0.5",
+)
+
+bazel_dep(name = "rules_blender", version = "0.0.5")
+local_path_override(
+    module_name = "rules_blender",
+    path = "..",
+)
+
+bazel_dep(name = "gazelle", version = "0.55.0")
+bazel_dep(name = "rules_go", version = "0.66.0")
+
+bazel_dep(name = "bazel_skylib", version = "1.9.0", dev_dependency = True)
