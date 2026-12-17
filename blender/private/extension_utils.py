@@ -5,7 +5,6 @@ https://docs.blender.org/manual/en/latest/advanced/extensions/index.html
 
 import re
 import shutil
-import subprocess
 import tomllib
 import zipfile
 from pathlib import Path
@@ -25,7 +24,11 @@ LOCAL_REPOSITORY = "user_default"
 # The date given to every file of an archive. The earliest zip files support.
 ZIP_DATE_TIME = (1980, 1, 1, 0, 0, 0)
 
-_VERSION_REGEX = re.compile(r"^Blender (\d+)\.(\d+)", re.MULTILINE)
+# The first version of Blender which accepts `--offline-mode`. Older versions
+# have no online access to disable and treat the flag as a file to open.
+OFFLINE_MODE_MIN_VERSION = (4, 2)
+
+_VERSION_REGEX = re.compile(r"^(\d+)\.(\d+)(?:\.\d+)?$")
 
 
 def parse_extension_id(manifest: str) -> str:
@@ -83,39 +86,40 @@ def write_archive(output: Path, files: Sequence[tuple[str, Path]]) -> None:
             zip_file.writestr(info, path.read_bytes())
 
 
-def blender_version(blender: Path, env: dict[str, str]) -> tuple[int, int]:
-    """Determine the version of a Blender binary.
+def parse_version(version: str) -> tuple[int, int]:
+    """Parse the version of Blender provided by the toolchain.
 
     Args:
-        blender: The path to the Blender binary.
-        env: The environment to run Blender in.
+        version: The version as `major.minor` or `major.minor.patch`.
 
     Returns:
         The major and minor version.
     """
-    result = subprocess.run(
-        [str(blender), "--version"],
-        env=env,
-        check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        encoding="utf-8",
-    )
-    match = _VERSION_REGEX.search(result.stdout)
+    match = _VERSION_REGEX.match(version)
     if not match:
-        raise ValueError(f"Failed to parse the version of Blender:\n{result.stdout}")
+        raise ValueError(f"Failed to parse the version of Blender: `{version}`")
 
     return int(match.group(1)), int(match.group(2))
 
 
-def require_extension_support(blender: Path, env: dict[str, str]) -> None:
-    """Raise an error if a Blender binary is too old to support extensions.
+def supports_offline_mode(version: tuple[int, int]) -> bool:
+    """Determine if a version of Blender accepts `--offline-mode`.
 
     Args:
-        blender: The path to the Blender binary.
-        env: The environment to run Blender in.
+        version: The major and minor version of Blender. See `parse_version`.
+
+    Returns:
+        True if the flag can be passed.
     """
-    version = blender_version(blender, env)
+    return version >= OFFLINE_MODE_MIN_VERSION
+
+
+def require_extension_support(version: tuple[int, int]) -> None:
+    """Raise an error if a version of Blender is too old to support extensions.
+
+    Args:
+        version: The major and minor version of Blender. See `parse_version`.
+    """
     if version < MIN_BLENDER_VERSION:
         minimum = ".".join(str(part) for part in MIN_BLENDER_VERSION)
         raise ValueError(

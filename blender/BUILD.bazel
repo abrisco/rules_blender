@@ -9,6 +9,7 @@ exports_files([
     "blender_launcher.bzl",
     "blender_library.bzl",
     "blender_obj_export.bzl",
+    "blender_render.bzl",
     "blender_test.bzl",
     "blender_toolchain.bzl",
     "blender_usd_export.bzl",

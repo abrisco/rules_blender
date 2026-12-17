@@ -14,6 +14,12 @@ be loaded from there. All public symbols are also re-exported from
 | [blender_obj_export.bzl](./rules/blender_obj_export.md) | `blender_obj_export` | Export to Wavefront OBJ. |
 | [blender_usd_export.bzl](./rules/blender_usd_export.md) | `blender_usd_export` | Export to USD (`.usdc`, `.usda` or `.usdz`). |
 
+## Rendering
+
+| file | symbols | description |
+| --- | --- | --- |
+| [blender_render.bzl](./rules/blender_render.md) | `blender_render` | Render images of a scene. |
+
 ## Testing
 
 | file | symbols | description |
