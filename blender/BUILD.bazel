@@ -3,8 +3,10 @@ load("//blender/private:toolchain.bzl", "current_blender_bpy_library")
 
 exports_files([
     "blender_export.bzl",
+    "blender_extension.bzl",
     "blender_fbx_export.bzl",
     "blender_gltf_export.bzl",
+    "blender_launcher.bzl",
     "blender_library.bzl",
     "blender_obj_export.bzl",
     "blender_test.bzl",

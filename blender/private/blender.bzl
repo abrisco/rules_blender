@@ -3,6 +3,7 @@
 load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load("@rules_venv//python:py_info.bzl", "PyInfo")
 load("@rules_venv//python/venv:defs.bzl", "py_venv_common")
+load(":extension.bzl", "BlenderExtensionInfo")
 load(":library.bzl", "BlendInfo")
 load(":toolchain.bzl", "TOOLCHAIN_TYPE")
 
@@ -235,6 +236,8 @@ def _run_export(*, ctx, script_info, output_map, export_args):
     args.add("--strict_deps", ctx.attr._strict_deps[BuildSettingInfo].value)
     args.add("--absolute_paths", ctx.attr._absolute_paths[BuildSettingInfo].value)
     args.add_all(output_map.items(), map_each = _output_map)
+    extensions = [target[BlenderExtensionInfo].archive for target in ctx.attr.extensions]
+    args.add_all(extensions, format_each = "--extension=%s")
     args.add("--export_args", json.encode(export_args))
 
     process_wrapper = _generate_process_wrapper(
@@ -261,7 +264,7 @@ def _run_export(*, ctx, script_info, output_map, export_args):
             _declared_inputs_args(ctx = ctx, blend_inputs = blend_inputs),
         ],
         outputs = outputs,
-        inputs = blend_inputs,
+        inputs = depset(extensions, transitive = [blend_inputs]),
         tools = process_wrapper.tools,
         toolchain = TOOLCHAIN_TYPE,
         execution_requirements = execution_requirements,
@@ -316,6 +319,10 @@ _BASE_ATTRS = {
     "data": attr.label_list(
         doc = "Additional files the `.blend` file refers to (e.g. image textures or other `.blend` files it links to).",
         allow_files = True,
+    ),
+    "extensions": attr.label_list(
+        doc = "`blender_extension` targets to install and enable in Blender before `blend_file` is loaded. Requires Blender 4.2 or newer.",
+        providers = [BlenderExtensionInfo],
     ),
     "_absolute_paths": attr.label(
         default = Label("//blender/settings:absolute_paths"),
@@ -427,6 +434,9 @@ def _blender_test_impl(ctx):
     args.add("--declared_inputs", _rlocationpath(declared_inputs, ctx.workspace_name))
     args.add("--strict_deps", ctx.attr._strict_deps[BuildSettingInfo].value)
     args.add("--absolute_paths", ctx.attr._absolute_paths[BuildSettingInfo].value)
+    extensions = [target[BlenderExtensionInfo].archive for target in ctx.attr.extensions]
+    for extension in extensions:
+        args.add("--extension", _rlocationpath(extension, ctx.workspace_name))
     args.add("--export_args", json.encode(ctx.attr.args))
 
     args_file = ctx.actions.declare_file("{}.args.txt".format(ctx.label.name))
@@ -445,7 +455,7 @@ def _blender_test_impl(ctx):
     executable = process_wrapper.executable
     runfiles = process_wrapper.runfiles
 
-    transitive_files = [depset([args_file, declared_inputs]), blend_inputs]
+    transitive_files = [depset([args_file, declared_inputs] + extensions), blend_inputs]
     for target in ctx.attr.data + [ctx.attr.blend_file]:
         if DefaultInfo in target:
             transitive_files.append(target[DefaultInfo].files)
@@ -486,5 +496,9 @@ A Bazel test rule for performing checks on a `.blend` file.
 
 blender_common = struct(
     BASE_ATTRS = _BASE_ATTRS,
+    BlenderScriptInfo = BlenderScriptInfo,
+    blend_inputs = _blend_inputs,
+    rlocationpath = _rlocationpath,
     run_export = _run_export,
+    script_main_finder_aspect = _blender_script_main_finder_aspect,
 )

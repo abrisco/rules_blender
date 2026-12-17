@@ -9,7 +9,7 @@ load("//blender:blender_test.bzl", "blender_test")
 blender_library(
     name = "level",
     blend_file = "level.blend",
-    visibility = ["//blender/private/tests/library_test:__subpackages__"],
+    visibility = ["//blender/private/tests:__subpackages__"],
     deps = ["//blender/private/tests/library_test/props:crate"],
 )
 
@@ -23,6 +23,7 @@ copy_file(
 blender_library(
     name = "level_copy",
     blend_file = "level_copy.blend",
+    visibility = ["//blender/private/tests:__subpackages__"],
     deps = ["//blender/private/tests/library_test/props:crate"],
 )
 

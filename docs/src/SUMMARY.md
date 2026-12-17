@@ -10,5 +10,7 @@
   - [blender_obj_export](./rules/blender_obj_export.md)
   - [blender_usd_export](./rules/blender_usd_export.md)
   - [blender_test](./rules/blender_test.md)
+  - [blender_extension](./rules/blender_extension.md)
+  - [blender_launcher](./rules/blender_launcher.md)
   - [blender_toolchain](./rules/blender_toolchain.md)
 - [bzlmod](./bzlmod.md)

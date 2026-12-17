@@ -23,12 +23,37 @@ py_library(
     deps = ["//blender:current_bpy"],
 )
 
+py_library(
+    name = "extension_utils",
+    srcs = ["extension_utils.py"],
+)
+
+py_binary(
+    name = "extension_builder",
+    srcs = ["extension_builder.py"],
+    visibility = ["//visibility:public"],
+    deps = [":extension_utils"],
+)
+
+py_binary(
+    name = "launcher",
+    srcs = ["launcher.py"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":extension_utils",
+        "@rules_venv//python/runfiles",
+    ],
+)
+
 py_binary(
     name = "export_process_wrapper",
     srcs = ["export_process_wrapper.py"],
     data = ["blend_deps_check.py"],
     visibility = ["//visibility:public"],
-    deps = ["@rules_venv//python/runfiles"],
+    deps = [
+        ":extension_utils",
+        "@rules_venv//python/runfiles",
+    ],
 )
 
 bzl_library(
