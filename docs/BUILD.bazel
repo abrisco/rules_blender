@@ -10,6 +10,7 @@ _RULES_BZL_FILES = [
     "blender_launcher",
     "blender_library",
     "blender_obj_export",
+    "blender_render",
     "blender_test",
     "blender_toolchain",
     "blender_usd_export",

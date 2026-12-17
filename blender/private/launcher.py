@@ -12,7 +12,9 @@ from python.runfiles import Runfiles
 
 from blender.private.extension_utils import (
     install_extensions,
+    parse_version,
     require_extension_support,
+    supports_offline_mode,
 )
 
 RULES_BLENDER_LAUNCHER_CONFIG = "RULES_BLENDER_LAUNCHER_CONFIG"
@@ -164,11 +166,12 @@ def main() -> None:
 
     command = [str(blender)]
     try:
+        version = parse_version(config["blender_version"])
         if config["blend_file"]:
             command.append(str(locate_blend_file(workspace_dir, config["blend_file"])))
 
         if config["extensions"]:
-            require_extension_support(blender, env)
+            require_extension_support(version)
             modules = install_extensions(
                 [_rlocation(runfiles, path) for path in config["extensions"]],
                 Path(env["BLENDER_USER_EXTENSIONS"]),
@@ -180,7 +183,8 @@ def main() -> None:
 
     # Extensions are provided by Bazel so nothing is fetched by default. This
     # can be overridden with `--online-mode`.
-    command.append("--offline-mode")
+    if supports_offline_mode(version):
+        command.append("--offline-mode")
     command.extend(sys.argv[1:])
 
     # Blender replaces this process where possible so that it's Blender which

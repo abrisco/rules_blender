@@ -43,6 +43,8 @@ def _blender_impl(module_ctx):
                     platform = platform,
                     url_templates = attrs.urls,
                     integrity = integrity,
+                    resources = attrs.resources,
+                    gpu_resources = attrs.gpu_resources,
                 )
 
                 toolchain_names.append(tool_name)
@@ -67,9 +69,15 @@ def _blender_impl(module_ctx):
 _TOOLCHAIN_TAG = tag_class(
     doc = "An extension for defining a `blender_toolchain` from a download archive.",
     attrs = {
+        "gpu_resources": attr.string_dict(
+            doc = "See `gpu_resources` of [blender_toolchain](./rules/blender_toolchain.md#resources).",
+        ),
         "name": attr.string(
             doc = "The name of the toolchain.",
             mandatory = True,
+        ),
+        "resources": attr.string_dict(
+            doc = "See `resources` of [blender_toolchain](./rules/blender_toolchain.md#resources).",
         ),
         "urls": attr.string_list(
             doc = "Url templates to use for downloading Blender.",

@@ -5,7 +5,7 @@ load("@rules_venv//python:py_info.bzl", "PyInfo")
 load("@rules_venv//python/venv:defs.bzl", "py_venv_common")
 load(":extension.bzl", "BlenderExtensionInfo")
 load(":library.bzl", "BlendInfo")
-load(":toolchain.bzl", "TOOLCHAIN_TYPE")
+load(":toolchain.bzl", "TOOLCHAIN_TYPE", "resource_requirements")
 
 BlenderScriptInfo = provider(
     doc = "A provider encompasing additional metadata about a Blender python script.",
@@ -206,14 +206,28 @@ def _get_script_attr(ctx):
         target = None,
     )
 
-def _run_export(*, ctx, script_info, output_map, export_args):
-    """Register a `BlenderExport` action.
+def _run_export(
+        *,
+        ctx,
+        script_info,
+        output_map,
+        export_args,
+        mnemonic = "BlenderExport",
+        progress_message = None,
+        execution_requirements = {},
+        resources = {}):
+    """Register an action which runs a script in Blender to produce outputs.
 
     Args:
         ctx (ctx): The rule's context object.
         script_info (struct): The script to run. See `_get_script_attr`.
         output_map (dict): A mapping of unique keys to declared output `File`s.
         export_args (list): Arguments (strings) to pass to the script.
+        mnemonic (str): The mnemonic of the action.
+        progress_message (str): The progress message of the action.
+        execution_requirements (dict): Additional requirements of the action.
+        resources (dict): Local resources the action reserves in addition to
+            those of the toolchain, which these take precedence over.
 
     Returns:
         list: The providers for an export rule.
@@ -232,6 +246,7 @@ def _run_export(*, ctx, script_info, output_map, export_args):
     args.add("--blend_file", ctx.file.blend_file.short_path)
     args.add("--workspace_name", ctx.workspace_name)
     args.add("--main", script_info.main)
+    args.add("--blender_version", blender_toolchain.version)
     args.add("--python_version", blender_toolchain.python_version)
     args.add("--strict_deps", ctx.attr._strict_deps[BuildSettingInfo].value)
     args.add("--absolute_paths", ctx.attr._absolute_paths[BuildSettingInfo].value)
@@ -250,14 +265,16 @@ def _run_export(*, ctx, script_info, output_map, export_args):
     # able to rewrite every path the action is given. All paths here are
     # passed as `File` objects or read from `File.path` in a `map_each`
     # callback and no paths are written into anything the action reads.
-    execution_requirements = {"supports-path-mapping": "1"}
+    execution_requirements = execution_requirements | {"supports-path-mapping": "1"}
+    execution_requirements |= resource_requirements(blender_toolchain.resources | resources)
     if blender_toolchain.is_local:
         execution_requirements["no-remote"] = "1"
 
     outputs = list(output_map.values())
 
     ctx.actions.run(
-        mnemonic = "BlenderExport",
+        mnemonic = mnemonic,
+        progress_message = progress_message,
         executable = process_wrapper.executable,
         arguments = process_wrapper.arguments + [
             args,
@@ -430,6 +447,7 @@ def _blender_test_impl(ctx):
     declared_inputs = _write_declared_inputs(ctx = ctx, blend_inputs = blend_inputs)
 
     args.add("--main", _rlocationpath(script_info.main, ctx.workspace_name))
+    args.add("--blender_version", blender_toolchain.version)
     args.add("--python_version", blender_toolchain.python_version)
     args.add("--declared_inputs", _rlocationpath(declared_inputs, ctx.workspace_name))
     args.add("--strict_deps", ctx.attr._strict_deps[BuildSettingInfo].value)

@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 from blender.private.extension_utils import (
     MANIFEST_NAME,
     parse_extension_id,
+    parse_version,
     require_extension_support,
     write_archive,
 )
@@ -28,6 +29,12 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         required=True,
         help="The path to the Blender binary.",
+    )
+    parser.add_argument(
+        "--blender_version",
+        type=parse_version,
+        required=True,
+        help="The version of Blender provided by the toolchain.",
     )
     parser.add_argument(
         "--manifest",
@@ -129,7 +136,7 @@ def main() -> None:
         for name in ("config", "datafiles", "extensions", "scripts"):
             env[f"BLENDER_USER_{name.upper()}"] = str(user_dir / name)
 
-        require_extension_support(args.blender, env)
+        require_extension_support(args.blender_version)
 
         result = subprocess.run(
             [

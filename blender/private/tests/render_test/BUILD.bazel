@@ -1,0 +1,107 @@
+load("@rules_venv//python:py_test.bzl", "py_test")
+load("//blender:blender_render.bzl", "blender_render")
+load(":render_test.bzl", "eevee_device_failure_test", "transparent_jpeg_failure_test")
+
+# The scene contains a camera, a cube and a light.
+BLEND_FILE = "//blender/private/tests/export_test:generic.blend"
+
+blender_render(
+    name = "cube",
+    blend_file = BLEND_FILE,
+    height = 48,
+    samples = 4,
+    width = 64,
+)
+
+blender_render(
+    name = "cube_transparent",
+    blend_file = BLEND_FILE,
+    height = 48,
+    samples = 4,
+    transparent = True,
+    width = 64,
+)
+
+blender_render(
+    name = "cube_frames",
+    out = "animation",
+    blend_file = BLEND_FILE,
+    frames = [
+        1,
+        12,
+    ],
+    height = 48,
+    samples = 4,
+    width = 64,
+)
+
+blender_render(
+    name = "cube_settings",
+    blend_file = BLEND_FILE,
+    format = "jpeg",
+    samples = 4,
+    settings = {
+        "cycles.use_denoising": "false",
+        "render.resolution_percentage": "100",
+        "render.resolution_x": "32",
+        "render.resolution_y": "16",
+    },
+    threads = 2,
+)
+
+blender_render(
+    name = "cube_exr",
+    blend_file = BLEND_FILE,
+    format = "open_exr",
+    height = 48,
+    samples = 4,
+    width = 64,
+)
+
+py_test(
+    name = "render_test",
+    srcs = ["render_test.py"],
+    data = [
+        ":cube",
+        ":cube_exr",
+        ":cube_frames",
+        ":cube_settings",
+        ":cube_transparent",
+    ],
+    env = {
+        "CUBE": "$(rlocationpath :cube)",
+        "CUBE_EXR": "$(rlocationpath :cube_exr)",
+        "CUBE_FRAMES": "$(rlocationpaths :cube_frames)",
+        "CUBE_SETTINGS": "$(rlocationpath :cube_settings)",
+        "CUBE_TRANSPARENT": "$(rlocationpath :cube_transparent)",
+    },
+    deps = ["@rules_venv//python/runfiles"],
+)
+
+# JPEG has no alpha channel.
+blender_render(
+    name = "transparent_jpeg",
+    blend_file = BLEND_FILE,
+    format = "jpeg",
+    tags = ["manual"],
+    transparent = True,
+)
+
+transparent_jpeg_failure_test(
+    name = "transparent_jpeg_failure_test",
+    target_under_test = ":transparent_jpeg",
+)
+
+# Only Cycles has a choice of device.
+blender_render(
+    name = "eevee_device",
+    blend_file = BLEND_FILE,
+    device = "gpu",
+    engine = "eevee",
+    tags = ["manual"],
+)
+
+eevee_device_failure_test(
+    name = "eevee_device_failure_test",
+    target_under_test = ":eevee_device",
+)

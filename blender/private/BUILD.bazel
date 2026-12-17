@@ -5,6 +5,7 @@ load("@rules_venv//python:py_library.bzl", "py_library")
 exports_files([
     "export_process_wrapper.py",
     "exporter.py",
+    "renderer.py",
 ])
 
 # Export actions consume `exporter.py` directly as it runs within Blender. This
@@ -20,6 +21,14 @@ py_library(
 py_library(
     name = "blend_deps_check",
     srcs = ["blend_deps_check.py"],
+    deps = ["//blender:current_bpy"],
+)
+
+# Render actions consume `renderer.py` directly as it runs within Blender. This
+# target exists so the script is covered by linters.
+py_library(
+    name = "renderer",
+    srcs = ["renderer.py"],
     deps = ["//blender:current_bpy"],
 )
 

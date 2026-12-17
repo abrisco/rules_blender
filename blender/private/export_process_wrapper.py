@@ -18,7 +18,9 @@ from python.runfiles import Runfiles
 
 from blender.private.extension_utils import (
     install_extensions,
+    parse_version,
     require_extension_support,
+    supports_offline_mode,
 )
 
 RULES_BLENDER_RUNNING_UNDER_PROCESS_WRAPPER = (
@@ -78,6 +80,12 @@ def parse_args(
         type=_rlocation if use_runfiles else Path,
         required=True,
         help="The path to the Blender binary.",
+    )
+    parser.add_argument(
+        "--blender_version",
+        type=parse_version,
+        required=True,
+        help="The version of Blender provided by the toolchain.",
     )
     parser.add_argument(
         "--main",
@@ -450,8 +458,10 @@ def write_deps_config(
     return config
 
 
-def install_addons(args: argparse.Namespace, env: dict[str, str]) -> list[str]:
-    """Install the extensions Blender should enable.
+def startup_flags(args: argparse.Namespace, env: dict[str, str]) -> list[str]:
+    """Create the flags which depend on the version of Blender.
+
+    This also installs the extensions Blender should enable.
 
     Extensions are installed in the user directory of this invocation as that
     is the only place Blender looks for them which nothing else uses.
@@ -461,17 +471,29 @@ def install_addons(args: argparse.Namespace, env: dict[str, str]) -> list[str]:
         env: The environment Blender will run in. See `blender_environ`.
 
     Returns:
-        The Python modules of the extensions, as accepted by `--addons`.
+        Flags to pass to Blender before any script.
     """
-    if not args.extensions:
-        return []
-
+    flags = []
     try:
-        require_extension_support(args.blender, env)
-        return install_extensions(args.extensions, Path(env["BLENDER_USER_EXTENSIONS"]))
+        version = args.blender_version
+
+        # Versions without this flag have no online access to disable and
+        # treat it as a file to open.
+        if supports_offline_mode(version):
+            flags.append("--offline-mode")
+
+        # Add-ons are enabled before any script runs.
+        if args.extensions:
+            require_extension_support(version)
+            modules = install_extensions(
+                args.extensions, Path(env["BLENDER_USER_EXTENSIONS"])
+            )
+            flags.extend(["--addons", ",".join(modules)])
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)
+
+    return flags
 
 
 def blender_command(
@@ -479,7 +501,7 @@ def blender_command(
     blend_file: Path,
     site_dirs: Sequence[Path],
     check_deps: bool,
-    addons: Sequence[str] = (),
+    flags: Sequence[str] = (),
 ) -> list[str]:
     """Create the command for running a script in Blender.
 
@@ -488,7 +510,7 @@ def blender_command(
         blend_file: The staged `.blend` file to open.
         site_dirs: Site directories to share with Blender's interpreter.
         check_deps: Whether or not to check the `.blend` file for undeclared files.
-        addons: The Python modules of add-ons and extensions to enable.
+        flags: Additional flags to pass before any script. See `startup_flags`.
 
     Returns:
         The command.
@@ -502,7 +524,6 @@ def blender_command(
     command = [
         str(args.blender),
         str(blend_file),
-        "--offline-mode",
         "--background",
         # Ignore any preferences, startup file or add-ons a user has installed.
         "--factory-startup",
@@ -517,9 +538,7 @@ def blender_command(
         site_expr,
     ]
 
-    # Add-ons are enabled before any script runs.
-    if addons:
-        command.extend(["--addons", ",".join(addons)])
+    command.extend(flags)
 
     if check_deps:
         check_script = Path(__file__).with_name("blend_deps_check.py")
@@ -578,7 +597,7 @@ def main() -> None:
         staged[args.blend_file],
         site_dirs,
         bool(deps_config),
-        install_addons(args, env),
+        startup_flags(args, env),
     )
 
     logging.debug("Command: `%s`", " ".join(blender_args))

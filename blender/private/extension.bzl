@@ -1,6 +1,6 @@
 """blender_extension"""
 
-load(":toolchain.bzl", "TOOLCHAIN_TYPE")
+load(":toolchain.bzl", "TOOLCHAIN_TYPE", "resource_requirements")
 
 BlenderExtensionInfo = provider(
     doc = "Information about a packaged [Blender extension](https://docs.blender.org/manual/en/latest/advanced/extensions/index.html).",
@@ -19,6 +19,7 @@ def _blender_extension_impl(ctx):
 
     args = ctx.actions.args()
     args.add("--blender", blender_toolchain.blender)
+    args.add("--blender_version", blender_toolchain.version)
     args.add_all([ctx.file.manifest], map_each = _src_map, format_each = "--manifest=%s")
     args.add_all(ctx.files.srcs, map_each = _src_map, format_each = "--src=%s")
     args.add("--output", archive)
@@ -26,6 +27,7 @@ def _blender_extension_impl(ctx):
     # All paths are passed as `File` objects or read from `File.path` in a
     # `map_each` callback so Bazel is able to rewrite them.
     execution_requirements = {"supports-path-mapping": "1"}
+    execution_requirements |= resource_requirements(blender_toolchain.resources)
     if blender_toolchain.is_local:
         execution_requirements["no-remote"] = "1"
 

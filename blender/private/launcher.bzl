@@ -56,6 +56,7 @@ def _blender_launcher_impl(ctx):
             struct(
                 blend_file = blend_file,
                 blender = blender_common.rlocationpath(blender_toolchain.blender, ctx.workspace_name),
+                blender_version = blender_toolchain.version,
                 extensions = [
                     blender_common.rlocationpath(extension, ctx.workspace_name)
                     for extension in extensions

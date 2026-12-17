@@ -66,6 +66,9 @@ blender_toolchain(
     python_version = blender_python_version(
         resources_dir = "{resources_dir}",
     ),
+    version = "{version}",
+    resources = {resources},
+    gpu_resources = {gpu_resources},
     visibility = ["//visibility:public"],
 )
 
@@ -94,7 +97,7 @@ def _format_toolchain_url(url, version, platform, extension):
             .replace("{extension}", extension)
     )
 
-def blender_tools_repository(*, name, version, platform, url_templates, integrity):
+def blender_tools_repository(*, name, version, platform, url_templates, integrity, resources = {}, gpu_resources = {}):
     """Download a version of Blender and instantiate targets for itl
 
     Args:
@@ -103,6 +106,8 @@ def blender_tools_repository(*, name, version, platform, url_templates, integrit
         platform (str): The target platform of the Blender executable.
         url_templates (list): A list of urls to format for fetching blender.
         integrity (str): The integrity checksum of the blender binary.
+        resources (dict): See `blender_toolchain.resources`.
+        gpu_resources (dict): See `blender_toolchain.gpu_resources`.
 
     Returns:
         str: Return `name` for convenience.
@@ -136,6 +141,9 @@ def blender_tools_repository(*, name, version, platform, url_templates, integrit
             name = name,
             blender = BLENDER_PATHS[platform],
             resources_dir = bpy_import[:-len("/scripts/modules")],
+            version = version,
+            resources = repr(resources),
+            gpu_resources = repr(gpu_resources),
             bpy_imports = repr(bpy_imports),
             bpy_srcs_globs = repr(bpy_srcs_globs),
             bpy_data_globs = repr(bpy_data_globs),

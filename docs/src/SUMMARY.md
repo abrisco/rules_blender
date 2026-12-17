@@ -9,6 +9,7 @@
   - [blender_fbx_export](./rules/blender_fbx_export.md)
   - [blender_obj_export](./rules/blender_obj_export.md)
   - [blender_usd_export](./rules/blender_usd_export.md)
+  - [blender_render](./rules/blender_render.md)
   - [blender_test](./rules/blender_test.md)
   - [blender_extension](./rules/blender_extension.md)
   - [blender_launcher](./rules/blender_launcher.md)

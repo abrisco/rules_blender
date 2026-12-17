@@ -32,6 +32,10 @@ load(
     _blender_obj_export = "blender_obj_export",
 )
 load(
+    ":blender_render.bzl",
+    _blender_render = "blender_render",
+)
+load(
     ":blender_test.bzl",
     _blender_test = "blender_test",
 )
@@ -51,6 +55,7 @@ blender_gltf_export = _blender_gltf_export
 blender_launcher = _blender_launcher
 blender_library = _blender_library
 blender_obj_export = _blender_obj_export
+blender_render = _blender_render
 blender_usd_export = _blender_usd_export
 blender_test = _blender_test
 blender_toolchain = _blender_toolchain

@@ -1,0 +1,14 @@
+load("@rules_blender//blender:blender_render.bzl", "blender_render")
+
+# Renders `suzanne.png`, an icon of Blender's monkey head on a transparent
+# background.
+#
+#   bazel build //render:suzanne
+blender_render(
+    name = "suzanne",
+    blend_file = "//extension:suzanne.blend",
+    height = 256,
+    samples = 32,
+    transparent = True,
+    width = 256,
+)
