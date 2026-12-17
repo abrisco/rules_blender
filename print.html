@@ -190,6 +190,25 @@ all outputs are reproducible: the same inputs produce byte for byte identical
 files.</p>
 <p>For anything these rules do not cover, <a href="./rules/blender_export.html">blender_export</a>
 runs an arbitrary script.</p>
+<h2 id="rendering"><a class="header" href="#rendering">Rendering</a></h2>
+<p><a href="./rules/blender_render.html">blender_render</a> renders images of a scene, such as
+icons and thumbnails of the assets in a <code>.blend</code> file.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_render.bzl", "blender_render")
+
+blender_render(
+    name = "hero_icon",
+    blend_file = "hero.blend",
+    width = 256,
+    height = 256,
+    samples = 64,
+    transparent = True,
+)
+</code></pre>
+<p>Scenes are rendered with Cycles on the CPU so that no GPU is needed and the
+same inputs produce byte for byte identical images on the same platform.
+Cycles can also render on GPUs with <code>device = "gpu"</code>, see
+<a href="./rules/blender_render.html#rendering-on-gpus">Rendering on GPUs</a> for how to
+send those actions to machines which have one.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="rules"><a class="header" href="#rules">Rules</a></h1>
 <p>Each rule is defined in its own file under <code>@rules_blender//blender</code> and should
 be loaded from there. All public symbols are also re-exported from
@@ -201,6 +220,11 @@ be loaded from there. All public symbols are also re-exported from
 <tr><td><a href="./rules/blender_fbx_export.html">blender_fbx_export.bzl</a></td><td><code>blender_fbx_export</code></td><td>Export to FBX.</td></tr>
 <tr><td><a href="./rules/blender_obj_export.html">blender_obj_export.bzl</a></td><td><code>blender_obj_export</code></td><td>Export to Wavefront OBJ.</td></tr>
 <tr><td><a href="./rules/blender_usd_export.html">blender_usd_export.bzl</a></td><td><code>blender_usd_export</code></td><td>Export to USD (<code>.usdc</code>, <code>.usda</code> or <code>.usdz</code>).</td></tr>
+</tbody></table>
+</div>
+<h2 id="rendering-1"><a class="header" href="#rendering-1">Rendering</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>file</th><th>symbols</th><th>description</th></tr></thead><tbody>
+<tr><td><a href="./rules/blender_render.html">blender_render.bzl</a></td><td><code>blender_render</code></td><td>Render images of a scene.</td></tr>
 </tbody></table>
 </div>
 <h2 id="testing"><a class="header" href="#testing">Testing</a></h2>
@@ -495,6 +519,87 @@ blender_usd_export(
 <tr><td style="text-align: left"><a id="blender_usd_export-scene"></a>scene</td><td style="text-align: left">The name of the scene to export. Defaults to whichever scene was active when the <code>.blend</code> file was saved.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_render</p>
+<p><a id="blender_render"></a></p>
+<h2 id="blender_render"><a class="header" href="#blender_render">blender_render</a></h2>
+<pre>
+load("@rules_blender//blender:blender_render.bzl", "blender_render")
+
+blender_render(<a href="rules/blender_render.html#blender_render-name">name</a>, <a href="rules/blender_render.html#blender_render-data">data</a>, <a href="rules/blender_render.html#blender_render-out">out</a>, <a href="rules/blender_render.html#blender_render-blend_file">blend_file</a>, <a href="rules/blender_render.html#blender_render-camera">camera</a>, <a href="rules/blender_render.html#blender_render-device">device</a>, <a href="rules/blender_render.html#blender_render-engine">engine</a>, <a href="rules/blender_render.html#blender_render-extensions">extensions</a>, <a href="rules/blender_render.html#blender_render-format">format</a>, <a href="rules/blender_render.html#blender_render-frames">frames</a>,
+               <a href="rules/blender_render.html#blender_render-height">height</a>, <a href="rules/blender_render.html#blender_render-samples">samples</a>, <a href="rules/blender_render.html#blender_render-scene">scene</a>, <a href="rules/blender_render.html#blender_render-settings">settings</a>, <a href="rules/blender_render.html#blender_render-threads">threads</a>, <a href="rules/blender_render.html#blender_render-transparent">transparent</a>, <a href="rules/blender_render.html#blender_render-width">width</a>)
+</pre>
+<p>Render images of a scene in a <code>.blend</code> file.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_render.bzl", "blender_render")
+
+blender_render(
+    name = "hero_icon",
+    blend_file = "hero.blend",
+    camera = "IconCamera",
+    width = 256,
+    height = 256,
+    samples = 64,
+    transparent = True,
+)
+</code></pre>
+<p>The target above produces <code>hero_icon.png</code>. When <code>frames</code> is set, one image is
+produced for each frame and named <code>{out}_{frame}.{extension}</code> with the frame
+padded to 4 digits (e.g. <code>hero_icon_0012.png</code>).</p>
+<p>Anything the attributes of this rule do not cover can be set with <code>settings</code>
+and whatever is left unset is taken from the scene as it was saved in the
+<code>.blend</code> file.</p>
+<h3 id="render-engines"><a class="header" href="#render-engines">Render engines</a></h3>
+<p>Scenes are rendered with Cycles on the CPU by default, whichever engine the
+scene was saved with, as it's the only combination which does not need a GPU.
+Rendering the same inputs with the same version of Blender on the same
+platform produces byte for byte identical images. Images rendered on
+different platforms or kinds of CPU are expected to differ slightly.</p>
+<h3 id="rendering-on-gpus"><a class="header" href="#rendering-on-gpus">Rendering on GPUs</a></h3>
+<p>Cycles renders on GPUs when <code>device</code> is set and EEVEE (<code>eevee</code>) and Workbench
+(<code>workbench</code>) always do, which on Linux also means a display or a driver
+capable of headless rendering. What these produce depends on the hardware and
+drivers of the machine running the action, which fails if it has no usable GPU
+instead of falling back to the CPU. Unlike with the CPU, rendering the same
+inputs twice on the same GPU is not guaranteed to produce identical images.</p>
+<p>Bazel has no knowledge of which machines have a GPU so it's up to each target
+to say where its action should run. With remote execution this is done with
+the attributes common to all rules, using whatever properties or constraints
+identify the workers which have GPUs:</p>
+<pre><code class="language-python">blender_render(
+    name = "hero_icon",
+    blend_file = "hero.blend",
+    device = "gpu",
+    # Either properties the remote execution service routes on...
+    exec_properties = {"Pool": "gpu"},
+    # ...or constraints only matched by an execution platform with GPUs.
+    exec_compatible_with = ["//platforms:gpu"],
+)
+</code></pre>
+<p>These actions are also given the <code>requires-gpu</code> execution requirement, which
+has no effect on its own but can be matched by flags like
+<code>--modify_execution_info</code> and <code>--strategy_regexp</code>.</p>
+<p>Any metadata Blender would otherwise save in images (date, render time, the
+path of the <code>.blend</code> file, etc.) is disabled as it differs on every build.</p>
+<p><strong>ATTRIBUTES</strong></p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a id="blender_render-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-data"></a>data</td><td style="text-align: left">Additional files the <code>.blend</code> file refers to (e.g. image textures or other <code>.blend</code> files it links to).</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-out"></a>out</td><td style="text-align: left">The name of the output without an extension. Defaults to the name of the target.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to load. Either a file (source or generated) or a <code>blender_library</code>, which also provides the files the <code>.blend</code> file refers to.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-camera"></a>camera</td><td style="text-align: left">The name of the camera object to render from. Defaults to the active camera of the scene.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-device"></a>device</td><td style="text-align: left">What Cycles renders with. <code>gpu</code> uses every GPU of the first backend which has any, in the order <code>optix</code>, <code>cuda</code>, <code>hip</code>, <code>oneapi</code>, <code>metal</code>. A backend can also be named to use nothing else. See <a href="rules/blender_render.html#rendering-on-gpus">Rendering on GPUs</a>.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"cpu"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-engine"></a>engine</td><td style="text-align: left">The render engine to use. See <a href="rules/blender_render.html#render-engines">Render engines</a>.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"cycles"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-extensions"></a>extensions</td><td style="text-align: left"><code>blender_extension</code> targets to install and enable in Blender before <code>blend_file</code> is loaded. Requires Blender 4.2 or newer.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-format"></a>format</td><td style="text-align: left">The file format of the images. These are written to files with the extensions <code>jpg</code>, <code>exr</code>, <code>png</code>, <code>tif</code> and <code>webp</code> respectively.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"png"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-frames"></a>frames</td><td style="text-align: left">The frames to render. If unset, the frame the <code>.blend</code> file was saved on is rendered to a single image.</td><td style="text-align: left">List of integers</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-height"></a>height</td><td style="text-align: left">The height of the images in pixels. Defaults to that of the scene. If either this or <code>width</code> is set, the resolution scale of the scene is ignored.</td><td style="text-align: left">Integer</td><td style="text-align: left">optional</td><td style="text-align: left"><code>0</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-samples"></a>samples</td><td style="text-align: left">The number of samples to render each pixel with. Defaults to that of the scene. Not available for <code>workbench</code>.</td><td style="text-align: left">Integer</td><td style="text-align: left">optional</td><td style="text-align: left"><code>0</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-scene"></a>scene</td><td style="text-align: left">The name of the scene to render. Defaults to whichever scene was active when the <code>.blend</code> file was saved.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-settings"></a>settings</td><td style="text-align: left">Additional properties to set on the scene before rendering. Keys are paths relative to the scene and values are json encoded (e.g. <code>{"cycles.use_denoising": "false", "render.image_settings.compression": "90", "view_settings.view_transform": "\"Standard\""}</code>). These take precedence over what other attributes set.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-threads"></a>threads</td><td style="text-align: left">The number of threads to render with, which is also the number of cores the action reserves (see <code>resources</code> of <code>blender_toolchain</code>). Defaults to that of the scene, which is one per core unless the <code>.blend</code> file was saved with a fixed number, and reserves whatever the toolchain does.</td><td style="text-align: left">Integer</td><td style="text-align: left">optional</td><td style="text-align: left"><code>0</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-transparent"></a>transparent</td><td style="text-align: left">Render the background as transparent. Requires a <code>format</code> with an alpha channel.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-width"></a>width</td><td style="text-align: left">The width of the images in pixels. Defaults to that of the scene. If either this or <code>height</code> is set, the resolution scale of the scene is ignored.</td><td style="text-align: left">Integer</td><td style="text-align: left">optional</td><td style="text-align: left"><code>0</code></td></tr>
+</tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
 <p>blender_test</p>
 <p><a id="blender_test"></a></p>
 <h2 id="blender_test"><a class="header" href="#blender_test">blender_test</a></h2>
@@ -643,16 +748,43 @@ Extensions are only ever those in <code>extensions</code> and Blender runs with
 <pre>
 load("@rules_blender//blender:blender_toolchain.bzl", "blender_toolchain")
 
-blender_toolchain(<a href="rules/blender_toolchain.html#blender_toolchain-name">name</a>, <a href="rules/blender_toolchain.html#blender_toolchain-blender">blender</a>, <a href="rules/blender_toolchain.html#blender_toolchain-bpy">bpy</a>, <a href="rules/blender_toolchain.html#blender_toolchain-is_local">is_local</a>, <a href="rules/blender_toolchain.html#blender_toolchain-python_version">python_version</a>)
+blender_toolchain(<a href="rules/blender_toolchain.html#blender_toolchain-name">name</a>, <a href="rules/blender_toolchain.html#blender_toolchain-resources">resources</a>, <a href="rules/blender_toolchain.html#blender_toolchain-blender">blender</a>, <a href="rules/blender_toolchain.html#blender_toolchain-bpy">bpy</a>, <a href="rules/blender_toolchain.html#blender_toolchain-gpu_resources">gpu_resources</a>, <a href="rules/blender_toolchain.html#blender_toolchain-is_local">is_local</a>, <a href="rules/blender_toolchain.html#blender_toolchain-python_version">python_version</a>, <a href="rules/blender_toolchain.html#blender_toolchain-version">version</a>)
 </pre>
 <p>Define a toolchain for Blender rules.</p>
+<h3 id="resources"><a class="header" href="#resources">Resources</a></h3>
+<p>Bazel assumes each action uses a single core and next to no memory, which is
+rarely true of Blender. <code>resources</code> and <code>gpu_resources</code> describe what actions
+which use this toolchain need so Bazel does not run more of them at once than
+the machine can handle.</p>
+<pre><code class="language-python">blender_toolchain(
+    name = "toolchain",
+    blender = ":blender_bin",
+    bpy = ":bpy",
+    version = "4.2.23",
+    # Every action which runs Blender.
+    resources = {"memory": "2048"},
+    # Actions which render on a GPU.
+    gpu_resources = {"gpu": "1"},
+)
+</code></pre>
+<p><code>cpu</code> (cores) and <code>memory</code> (MB) are known to Bazel. Any other name is a custom
+resource which builds must give a total for (e.g. <code>--local_resources=gpu=1</code>,
+so only one action renders on a GPU at a time) or actions which reserve it
+fail to run.</p>
+<p>Resources are reserved using <code>resources:{name}:{amount}</code> execution
+requirements. These only affect actions Bazel runs on the machine doing the
+build and are ignored for build actions by versions of Bazel older than 9.
+Remote workers are instead sized with attributes like <code>exec_properties</code>.</p>
 <p><strong>ATTRIBUTES</strong></p>
 <div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
 <tr><td style="text-align: left"><a id="blender_toolchain-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_toolchain-resources"></a>resources</td><td style="text-align: left">Local resources reserved by every action which runs Blender, as a map of resource names to amounts (e.g. <code>{"memory": "2048"}</code>). See <a href="rules/blender_toolchain.html#resources">Resources</a>.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-blender"></a>blender</td><td style="text-align: left">The path to a Blender binary.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-bpy"></a>bpy</td><td style="text-align: left">The label to a <a href="https://docs.blender.org/api/current/index.html">Blender Python API, <code>bpy</code></a> target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_toolchain-gpu_resources"></a>gpu_resources</td><td style="text-align: left">Local resources reserved, in addition to <code>resources</code>, by every action which renders on a GPU (e.g. <code>{"gpu": "1"}</code>). See <a href="rules/blender_toolchain.html#resources">Resources</a>.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by a host installed Blender.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-python_version"></a>python_version</td><td style="text-align: left">The <code>major.minor</code> version of the Python interpreter bundled with Blender (e.g. <code>3.13</code>). Scripts run in this interpreter no matter what Python toolchain is registered so any dependencies of scripts must be compatible with it.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_toolchain-version"></a>version</td><td style="text-align: left">The version of Blender that <code>blender</code> is, as <code>major.minor</code> or <code>major.minor.patch</code> (e.g. <code>4.2.23</code>). Rules use this to decide which features of Blender are available.</td><td style="text-align: left">String</td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 </tbody></table>
 </div>
 <p><a id="current_blender_bpy_library"></a></p>
@@ -673,7 +805,8 @@ current_blender_bpy_library(<a href="rules/blender_toolchain.html#current_blende
 <pre>
 load("@rules_blender//blender:blender_toolchain.bzl", "BlenderToolchainInfo")
 
-BlenderToolchainInfo(<a href="rules/blender_toolchain.html#BlenderToolchainInfo-all_files">all_files</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-blender">blender</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-bpy">bpy</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-is_local">is_local</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-python_version">python_version</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-template_vars">template_vars</a>)
+BlenderToolchainInfo(<a href="rules/blender_toolchain.html#BlenderToolchainInfo-all_files">all_files</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-blender">blender</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-bpy">bpy</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-gpu_resources">gpu_resources</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-is_local">is_local</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-python_version">python_version</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-resources">resources</a>,
+                     <a href="rules/blender_toolchain.html#BlenderToolchainInfo-template_vars">template_vars</a>, <a href="rules/blender_toolchain.html#BlenderToolchainInfo-version">version</a>)
 </pre>
 <p>TODO</p>
 <p><strong>FIELDS</strong></p>
@@ -681,9 +814,12 @@ BlenderToolchainInfo(<a href="rules/blender_toolchain.html#BlenderToolchainInfo-
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-all_files"></a>all_files</td><td style="text-align: left">Depset[File]: All source files needed for blender actions.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-blender"></a>blender</td><td style="text-align: left">FileToRun: The blender executable.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-bpy"></a>bpy</td><td style="text-align: left">Target: The <code>bpy</code> <code>py_library</code> target.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-gpu_resources"></a>gpu_resources</td><td style="text-align: left">dict[str, str]: Local resources reserved, in addition to <code>resources</code>, by every action which renders on a GPU.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by host-installed blender.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-python_version"></a>python_version</td><td style="text-align: left">str: The <code>major.minor</code> version of the Python interpreter bundled with Blender (e.g. <code>3.13</code>). This is the interpreter all scripts run in. An empty string if unknown.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-resources"></a>resources</td><td style="text-align: left">dict[str, str]: Local resources reserved by every action which runs Blender, as a map of resource names to amounts.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-template_vars"></a>template_vars</td><td style="text-align: left">TemplateVariableInfo: Expandable template variables.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-version"></a>version</td><td style="text-align: left">str: The version of Blender (e.g. <code>4.2.23</code>).</td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><!-- Generated with Stardoc: http://skydoc.bazel.build -->
 <p>Blender bzlmod extensions</p>
@@ -695,7 +831,7 @@ BlenderToolchainInfo(<a href="rules/blender_toolchain.html#BlenderToolchainInfo-
 <h2 id="blender"><a class="header" href="#blender">blender</a></h2>
 <pre>
 blender = use_extension("@rules_blender//blender:extensions.bzl", "blender")
-blender.toolchain(<a href="bzlmod.html#blender.toolchain-name">name</a>, <a href="bzlmod.html#blender.toolchain-urls">urls</a>)
+blender.toolchain(<a href="bzlmod.html#blender.toolchain-name">name</a>, <a href="bzlmod.html#blender.toolchain-resources">resources</a>, <a href="bzlmod.html#blender.toolchain-gpu_resources">gpu_resources</a>, <a href="bzlmod.html#blender.toolchain-urls">urls</a>)
 </pre>
 <p>Bzlmod extensions for Blender</p>
 <p><strong>TAG CLASSES</strong></p>
@@ -705,6 +841,8 @@ blender.toolchain(<a href="bzlmod.html#blender.toolchain-name">name</a>, <a href
 <p><strong>Attributes</strong></p>
 <div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
 <tr><td style="text-align: left"><a id="blender.toolchain-name"></a>name</td><td style="text-align: left">The name of the toolchain.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender.toolchain-resources"></a>resources</td><td style="text-align: left">See <code>resources</code> of <a href="./rules/blender_toolchain.html#resources">blender_toolchain</a>.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender.toolchain-gpu_resources"></a>gpu_resources</td><td style="text-align: left">See <code>gpu_resources</code> of <a href="./rules/blender_toolchain.html#resources">blender_toolchain</a>.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender.toolchain-urls"></a>urls</td><td style="text-align: left">Url templates to use for downloading Blender.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>["https://download.blender.org/release/Blender{major_minor}/blender-{semver}-{platform}.{extension}"]</code></td></tr>
 </tbody></table>
 </div>

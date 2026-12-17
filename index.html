@@ -189,6 +189,25 @@ all outputs are reproducible: the same inputs produce byte for byte identical
 files.</p>
 <p>For anything these rules do not cover, <a href="./rules/blender_export.html">blender_export</a>
 runs an arbitrary script.</p>
+<h2 id="rendering"><a class="header" href="#rendering">Rendering</a></h2>
+<p><a href="./rules/blender_render.html">blender_render</a> renders images of a scene, such as
+icons and thumbnails of the assets in a <code>.blend</code> file.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_render.bzl", "blender_render")
+
+blender_render(
+    name = "hero_icon",
+    blend_file = "hero.blend",
+    width = 256,
+    height = 256,
+    samples = 64,
+    transparent = True,
+)
+</code></pre>
+<p>Scenes are rendered with Cycles on the CPU so that no GPU is needed and the
+same inputs produce byte for byte identical images on the same platform.
+Cycles can also render on GPUs with <code>device = "gpu"</code>, see
+<a href="./rules/blender_render.html#rendering-on-gpus">Rendering on GPUs</a> for how to
+send those actions to machines which have one.</p>
 
                     </main>
 

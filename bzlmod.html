@@ -165,7 +165,7 @@
 <h2 id="blender"><a class="header" href="#blender">blender</a></h2>
 <pre>
 blender = use_extension("@rules_blender//blender:extensions.bzl", "blender")
-blender.toolchain(<a href="#blender.toolchain-name">name</a>, <a href="#blender.toolchain-urls">urls</a>)
+blender.toolchain(<a href="#blender.toolchain-name">name</a>, <a href="#blender.toolchain-resources">resources</a>, <a href="#blender.toolchain-gpu_resources">gpu_resources</a>, <a href="#blender.toolchain-urls">urls</a>)
 </pre>
 <p>Bzlmod extensions for Blender</p>
 <p><strong>TAG CLASSES</strong></p>
@@ -175,6 +175,8 @@ blender.toolchain(<a href="#blender.toolchain-name">name</a>, <a href="#blender.
 <p><strong>Attributes</strong></p>
 <div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
 <tr><td style="text-align: left"><a id="blender.toolchain-name"></a>name</td><td style="text-align: left">The name of the toolchain.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender.toolchain-resources"></a>resources</td><td style="text-align: left">See <code>resources</code> of <a href="./rules/blender_toolchain.html#resources">blender_toolchain</a>.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender.toolchain-gpu_resources"></a>gpu_resources</td><td style="text-align: left">See <code>gpu_resources</code> of <a href="./rules/blender_toolchain.html#resources">blender_toolchain</a>.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender.toolchain-urls"></a>urls</td><td style="text-align: left">Url templates to use for downloading Blender.</td><td style="text-align: left">List of strings</td><td style="text-align: left">optional</td><td style="text-align: left"><code>["https://download.blender.org/release/Blender{major_minor}/blender-{semver}-{platform}.{extension}"]</code></td></tr>
 </tbody></table>
 </div>

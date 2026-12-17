@@ -162,16 +162,43 @@
 <pre>
 load("@rules_blender//blender:blender_toolchain.bzl", "blender_toolchain")
 
-blender_toolchain(<a href="#blender_toolchain-name">name</a>, <a href="#blender_toolchain-blender">blender</a>, <a href="#blender_toolchain-bpy">bpy</a>, <a href="#blender_toolchain-is_local">is_local</a>, <a href="#blender_toolchain-python_version">python_version</a>)
+blender_toolchain(<a href="#blender_toolchain-name">name</a>, <a href="#blender_toolchain-resources">resources</a>, <a href="#blender_toolchain-blender">blender</a>, <a href="#blender_toolchain-bpy">bpy</a>, <a href="#blender_toolchain-gpu_resources">gpu_resources</a>, <a href="#blender_toolchain-is_local">is_local</a>, <a href="#blender_toolchain-python_version">python_version</a>, <a href="#blender_toolchain-version">version</a>)
 </pre>
 <p>Define a toolchain for Blender rules.</p>
+<h3 id="resources"><a class="header" href="#resources">Resources</a></h3>
+<p>Bazel assumes each action uses a single core and next to no memory, which is
+rarely true of Blender. <code>resources</code> and <code>gpu_resources</code> describe what actions
+which use this toolchain need so Bazel does not run more of them at once than
+the machine can handle.</p>
+<pre><code class="language-python">blender_toolchain(
+    name = "toolchain",
+    blender = ":blender_bin",
+    bpy = ":bpy",
+    version = "4.2.23",
+    # Every action which runs Blender.
+    resources = {"memory": "2048"},
+    # Actions which render on a GPU.
+    gpu_resources = {"gpu": "1"},
+)
+</code></pre>
+<p><code>cpu</code> (cores) and <code>memory</code> (MB) are known to Bazel. Any other name is a custom
+resource which builds must give a total for (e.g. <code>--local_resources=gpu=1</code>,
+so only one action renders on a GPU at a time) or actions which reserve it
+fail to run.</p>
+<p>Resources are reserved using <code>resources:{name}:{amount}</code> execution
+requirements. These only affect actions Bazel runs on the machine doing the
+build and are ignored for build actions by versions of Bazel older than 9.
+Remote workers are instead sized with attributes like <code>exec_properties</code>.</p>
 <p><strong>ATTRIBUTES</strong></p>
 <div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
 <tr><td style="text-align: left"><a id="blender_toolchain-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_toolchain-resources"></a>resources</td><td style="text-align: left">Local resources reserved by every action which runs Blender, as a map of resource names to amounts (e.g. <code>{"memory": "2048"}</code>). See <a href="#resources">Resources</a>.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-blender"></a>blender</td><td style="text-align: left">The path to a Blender binary.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-bpy"></a>bpy</td><td style="text-align: left">The label to a <a href="https://docs.blender.org/api/current/index.html">Blender Python API, <code>bpy</code></a> target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_toolchain-gpu_resources"></a>gpu_resources</td><td style="text-align: left">Local resources reserved, in addition to <code>resources</code>, by every action which renders on a GPU (e.g. <code>{"gpu": "1"}</code>). See <a href="#resources">Resources</a>.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by a host installed Blender.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_toolchain-python_version"></a>python_version</td><td style="text-align: left">The <code>major.minor</code> version of the Python interpreter bundled with Blender (e.g. <code>3.13</code>). Scripts run in this interpreter no matter what Python toolchain is registered so any dependencies of scripts must be compatible with it.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_toolchain-version"></a>version</td><td style="text-align: left">The version of Blender that <code>blender</code> is, as <code>major.minor</code> or <code>major.minor.patch</code> (e.g. <code>4.2.23</code>). Rules use this to decide which features of Blender are available.</td><td style="text-align: left">String</td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 </tbody></table>
 </div>
 <p><a id="current_blender_bpy_library"></a></p>
@@ -192,7 +219,8 @@ current_blender_bpy_library(<a href="#current_blender_bpy_library-name">name</a>
 <pre>
 load("@rules_blender//blender:blender_toolchain.bzl", "BlenderToolchainInfo")
 
-BlenderToolchainInfo(<a href="#BlenderToolchainInfo-all_files">all_files</a>, <a href="#BlenderToolchainInfo-blender">blender</a>, <a href="#BlenderToolchainInfo-bpy">bpy</a>, <a href="#BlenderToolchainInfo-is_local">is_local</a>, <a href="#BlenderToolchainInfo-python_version">python_version</a>, <a href="#BlenderToolchainInfo-template_vars">template_vars</a>)
+BlenderToolchainInfo(<a href="#BlenderToolchainInfo-all_files">all_files</a>, <a href="#BlenderToolchainInfo-blender">blender</a>, <a href="#BlenderToolchainInfo-bpy">bpy</a>, <a href="#BlenderToolchainInfo-gpu_resources">gpu_resources</a>, <a href="#BlenderToolchainInfo-is_local">is_local</a>, <a href="#BlenderToolchainInfo-python_version">python_version</a>, <a href="#BlenderToolchainInfo-resources">resources</a>,
+                     <a href="#BlenderToolchainInfo-template_vars">template_vars</a>, <a href="#BlenderToolchainInfo-version">version</a>)
 </pre>
 <p>TODO</p>
 <p><strong>FIELDS</strong></p>
@@ -200,9 +228,12 @@ BlenderToolchainInfo(<a href="#BlenderToolchainInfo-all_files">all_files</a>, <a
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-all_files"></a>all_files</td><td style="text-align: left">Depset[File]: All source files needed for blender actions.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-blender"></a>blender</td><td style="text-align: left">FileToRun: The blender executable.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-bpy"></a>bpy</td><td style="text-align: left">Target: The <code>bpy</code> <code>py_library</code> target.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-gpu_resources"></a>gpu_resources</td><td style="text-align: left">dict[str, str]: Local resources reserved, in addition to <code>resources</code>, by every action which renders on a GPU.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-is_local"></a>is_local</td><td style="text-align: left">Whether or not the toolchain is backed by host-installed blender.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-python_version"></a>python_version</td><td style="text-align: left">str: The <code>major.minor</code> version of the Python interpreter bundled with Blender (e.g. <code>3.13</code>). This is the interpreter all scripts run in. An empty string if unknown.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-resources"></a>resources</td><td style="text-align: left">dict[str, str]: Local resources reserved by every action which runs Blender, as a map of resource names to amounts.</td></tr>
 <tr><td style="text-align: left"><a id="BlenderToolchainInfo-template_vars"></a>template_vars</td><td style="text-align: left">TemplateVariableInfo: Expandable template variables.</td></tr>
+<tr><td style="text-align: left"><a id="BlenderToolchainInfo-version"></a>version</td><td style="text-align: left">str: The version of Blender (e.g. <code>4.2.23</code>).</td></tr>
 </tbody></table>
 </div>
                     </main>

@@ -1,0 +1,290 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>blender_render - rules_blender</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="../highlight.css">
+        <link rel="stylesheet" href="../tomorrow-night.css">
+        <link rel="stylesheet" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "../";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            html.classList.remove('sidebar-visible');
+            html.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">rules_blender</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/abrisco/rules_blender" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <!-- Generated with Stardoc: http://skydoc.bazel.build -->
+<p>blender_render</p>
+<p><a id="blender_render"></a></p>
+<h2 id="blender_render"><a class="header" href="#blender_render">blender_render</a></h2>
+<pre>
+load("@rules_blender//blender:blender_render.bzl", "blender_render")
+
+blender_render(<a href="#blender_render-name">name</a>, <a href="#blender_render-data">data</a>, <a href="#blender_render-out">out</a>, <a href="#blender_render-blend_file">blend_file</a>, <a href="#blender_render-camera">camera</a>, <a href="#blender_render-device">device</a>, <a href="#blender_render-engine">engine</a>, <a href="#blender_render-extensions">extensions</a>, <a href="#blender_render-format">format</a>, <a href="#blender_render-frames">frames</a>,
+               <a href="#blender_render-height">height</a>, <a href="#blender_render-samples">samples</a>, <a href="#blender_render-scene">scene</a>, <a href="#blender_render-settings">settings</a>, <a href="#blender_render-threads">threads</a>, <a href="#blender_render-transparent">transparent</a>, <a href="#blender_render-width">width</a>)
+</pre>
+<p>Render images of a scene in a <code>.blend</code> file.</p>
+<pre><code class="language-python">load("@rules_blender//blender:blender_render.bzl", "blender_render")
+
+blender_render(
+    name = "hero_icon",
+    blend_file = "hero.blend",
+    camera = "IconCamera",
+    width = 256,
+    height = 256,
+    samples = 64,
+    transparent = True,
+)
+</code></pre>
+<p>The target above produces <code>hero_icon.png</code>. When <code>frames</code> is set, one image is
+produced for each frame and named <code>{out}_{frame}.{extension}</code> with the frame
+padded to 4 digits (e.g. <code>hero_icon_0012.png</code>).</p>
+<p>Anything the attributes of this rule do not cover can be set with <code>settings</code>
+and whatever is left unset is taken from the scene as it was saved in the
+<code>.blend</code> file.</p>
+<h3 id="render-engines"><a class="header" href="#render-engines">Render engines</a></h3>
+<p>Scenes are rendered with Cycles on the CPU by default, whichever engine the
+scene was saved with, as it's the only combination which does not need a GPU.
+Rendering the same inputs with the same version of Blender on the same
+platform produces byte for byte identical images. Images rendered on
+different platforms or kinds of CPU are expected to differ slightly.</p>
+<h3 id="rendering-on-gpus"><a class="header" href="#rendering-on-gpus">Rendering on GPUs</a></h3>
+<p>Cycles renders on GPUs when <code>device</code> is set and EEVEE (<code>eevee</code>) and Workbench
+(<code>workbench</code>) always do, which on Linux also means a display or a driver
+capable of headless rendering. What these produce depends on the hardware and
+drivers of the machine running the action, which fails if it has no usable GPU
+instead of falling back to the CPU. Unlike with the CPU, rendering the same
+inputs twice on the same GPU is not guaranteed to produce identical images.</p>
+<p>Bazel has no knowledge of which machines have a GPU so it's up to each target
+to say where its action should run. With remote execution this is done with
+the attributes common to all rules, using whatever properties or constraints
+identify the workers which have GPUs:</p>
+<pre><code class="language-python">blender_render(
+    name = "hero_icon",
+    blend_file = "hero.blend",
+    device = "gpu",
+    # Either properties the remote execution service routes on...
+    exec_properties = {"Pool": "gpu"},
+    # ...or constraints only matched by an execution platform with GPUs.
+    exec_compatible_with = ["//platforms:gpu"],
+)
+</code></pre>
+<p>These actions are also given the <code>requires-gpu</code> execution requirement, which
+has no effect on its own but can be matched by flags like
+<code>--modify_execution_info</code> and <code>--strategy_regexp</code>.</p>
+<p>Any metadata Blender would otherwise save in images (date, render time, the
+path of the <code>.blend</code> file, etc.) is disabled as it differs on every build.</p>
+<p><strong>ATTRIBUTES</strong></p>
+<div class="table-wrapper"><table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Description</th><th style="text-align: left">Type</th><th style="text-align: left">Mandatory</th><th style="text-align: left">Default</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a id="blender_render-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-data"></a>data</td><td style="text-align: left">Additional files the <code>.blend</code> file refers to (e.g. image textures or other <code>.blend</code> files it links to).</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-out"></a>out</td><td style="text-align: left">The name of the output without an extension. Defaults to the name of the target.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to load. Either a file (source or generated) or a <code>blender_library</code>, which also provides the files the <code>.blend</code> file refers to.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-camera"></a>camera</td><td style="text-align: left">The name of the camera object to render from. Defaults to the active camera of the scene.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-device"></a>device</td><td style="text-align: left">What Cycles renders with. <code>gpu</code> uses every GPU of the first backend which has any, in the order <code>optix</code>, <code>cuda</code>, <code>hip</code>, <code>oneapi</code>, <code>metal</code>. A backend can also be named to use nothing else. See <a href="#rendering-on-gpus">Rendering on GPUs</a>.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"cpu"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-engine"></a>engine</td><td style="text-align: left">The render engine to use. See <a href="#render-engines">Render engines</a>.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"cycles"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-extensions"></a>extensions</td><td style="text-align: left"><code>blender_extension</code> targets to install and enable in Blender before <code>blend_file</code> is loaded. Requires Blender 4.2 or newer.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-format"></a>format</td><td style="text-align: left">The file format of the images. These are written to files with the extensions <code>jpg</code>, <code>exr</code>, <code>png</code>, <code>tif</code> and <code>webp</code> respectively.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>"png"</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-frames"></a>frames</td><td style="text-align: left">The frames to render. If unset, the frame the <code>.blend</code> file was saved on is rendered to a single image.</td><td style="text-align: left">List of integers</td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-height"></a>height</td><td style="text-align: left">The height of the images in pixels. Defaults to that of the scene. If either this or <code>width</code> is set, the resolution scale of the scene is ignored.</td><td style="text-align: left">Integer</td><td style="text-align: left">optional</td><td style="text-align: left"><code>0</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-samples"></a>samples</td><td style="text-align: left">The number of samples to render each pixel with. Defaults to that of the scene. Not available for <code>workbench</code>.</td><td style="text-align: left">Integer</td><td style="text-align: left">optional</td><td style="text-align: left"><code>0</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-scene"></a>scene</td><td style="text-align: left">The name of the scene to render. Defaults to whichever scene was active when the <code>.blend</code> file was saved.</td><td style="text-align: left">String</td><td style="text-align: left">optional</td><td style="text-align: left"><code>""</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-settings"></a>settings</td><td style="text-align: left">Additional properties to set on the scene before rendering. Keys are paths relative to the scene and values are json encoded (e.g. <code>{"cycles.use_denoising": "false", "render.image_settings.compression": "90", "view_settings.view_transform": "\"Standard\""}</code>). These take precedence over what other attributes set.</td><td style="text-align: left"><a href="https://bazel.build/rules/lib/dict">Dictionary: String -&gt; String</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>{}</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-threads"></a>threads</td><td style="text-align: left">The number of threads to render with, which is also the number of cores the action reserves (see <code>resources</code> of <code>blender_toolchain</code>). Defaults to that of the scene, which is one per core unless the <code>.blend</code> file was saved with a fixed number, and reserves whatever the toolchain does.</td><td style="text-align: left">Integer</td><td style="text-align: left">optional</td><td style="text-align: left"><code>0</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-transparent"></a>transparent</td><td style="text-align: left">Render the background as transparent. Requires a <code>format</code> with an alpha channel.</td><td style="text-align: left">Boolean</td><td style="text-align: left">optional</td><td style="text-align: left"><code>False</code></td></tr>
+<tr><td style="text-align: left"><a id="blender_render-width"></a>width</td><td style="text-align: left">The width of the images in pixels. Defaults to that of the scene. If either this or <code>height</code> is set, the resolution scale of the scene is ignored.</td><td style="text-align: left">Integer</td><td style="text-align: left">optional</td><td style="text-align: left"><code>0</code></td></tr>
+</tbody></table>
+</div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../rules/blender_usd_export.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../rules/blender_test.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../rules/blender_usd_export.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../rules/blender_test.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+    </div>
+    </body>
+</html>
