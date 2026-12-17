@@ -2,7 +2,7 @@
 
 module(
     name = "rules_blender",
-    version = "0.0.5",
+    version = "0.0.6",
 )
 
 bazel_dep(name = "apple_support", version = "2.13.0")
