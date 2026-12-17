@@ -1,0 +1,10 @@
+schema_version = "1.0.0"
+
+id = "scene_tools"
+version = "1.0.0"
+name = "Scene Tools"
+tagline = "An example extension built with rules_blender"
+maintainer = "rules_blender <noreply@example.com>"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:Apache-2.0"]

@@ -4,8 +4,10 @@ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 
 _RULES_BZL_FILES = [
     "blender_export",
+    "blender_extension",
     "blender_fbx_export",
     "blender_gltf_export",
+    "blender_launcher",
     "blender_library",
     "blender_obj_export",
     "blender_test",

@@ -1,0 +1,57 @@
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@rules_venv//python:py_binary.bzl", "py_binary")
+load("@rules_venv//python:py_library.bzl", "py_library")
+load("//blender:blender_export.bzl", "blender_export")
+load("//blender:blender_extension.bzl", "blender_extension")
+load("//blender:blender_test.bzl", "blender_test")
+
+blender_extension(
+    name = "hello_ext",
+    srcs = glob(["hello_ext/**/*.py"]),
+    manifest = "hello_ext/blender_manifest.toml",
+    visibility = ["//blender/private/tests:__subpackages__"],
+)
+
+# This target exists so the extension is covered by linters.
+py_library(
+    name = "hello_ext_lib",
+    srcs = glob(["hello_ext/**/*.py"]),
+    deps = ["//blender:current_bpy"],
+)
+
+py_library(
+    name = "rename_exporter",
+    srcs = ["rename_exporter.py"],
+    deps = ["//blender:current_bpy"],
+)
+
+py_binary(
+    name = "extension_tester",
+    testonly = True,
+    srcs = ["extension_tester.py"],
+    deps = ["//blender:current_bpy"],
+)
+
+blender_test(
+    name = "extension_test",
+    blend_file = "//blender/private/tests/export_test:generic.blend",
+    extensions = [":hello_ext"],
+    script = ":extension_tester",
+)
+
+# Extensions are also available to the scripts of actions.
+blender_export(
+    name = "renamed_scene",
+    outs = {"renamed_scene.txt": "name"},
+    blend_file = "//blender/private/tests/export_test:generic.blend",
+    extensions = [":hello_ext"],
+    script = "rename_exporter.py",
+)
+
+build_test(
+    name = "build_test",
+    targets = [
+        ":hello_ext",
+        ":renamed_scene",
+    ],
+)

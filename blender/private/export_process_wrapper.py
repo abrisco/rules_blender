@@ -16,6 +16,11 @@ from typing import Sequence
 
 from python.runfiles import Runfiles
 
+from blender.private.extension_utils import (
+    install_extensions,
+    require_extension_support,
+)
+
 RULES_BLENDER_RUNNING_UNDER_PROCESS_WRAPPER = (
     "RULES_BLENDER_RUNNING_UNDER_PROCESS_WRAPPER"
 )
@@ -123,6 +128,14 @@ def parse_args(
         choices=["error", "allow"],
         default="allow",
         help="What to do when the `.blend` file refers to files by absolute path.",
+    )
+    parser.add_argument(
+        "--extension",
+        dest="extensions",
+        type=_rlocation if use_runfiles else Path,
+        default=[],
+        action="append",
+        help="The `.zip` file of a Blender extension to install and enable.",
     )
     parser.add_argument(
         "--export_args",
@@ -437,11 +450,36 @@ def write_deps_config(
     return config
 
 
+def install_addons(args: argparse.Namespace, env: dict[str, str]) -> list[str]:
+    """Install the extensions Blender should enable.
+
+    Extensions are installed in the user directory of this invocation as that
+    is the only place Blender looks for them which nothing else uses.
+
+    Args:
+        args: The parsed command line arguments.
+        env: The environment Blender will run in. See `blender_environ`.
+
+    Returns:
+        The Python modules of the extensions, as accepted by `--addons`.
+    """
+    if not args.extensions:
+        return []
+
+    try:
+        require_extension_support(args.blender, env)
+        return install_extensions(args.extensions, Path(env["BLENDER_USER_EXTENSIONS"]))
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+
 def blender_command(
     args: argparse.Namespace,
     blend_file: Path,
     site_dirs: Sequence[Path],
     check_deps: bool,
+    addons: Sequence[str] = (),
 ) -> list[str]:
     """Create the command for running a script in Blender.
 
@@ -450,6 +488,7 @@ def blender_command(
         blend_file: The staged `.blend` file to open.
         site_dirs: Site directories to share with Blender's interpreter.
         check_deps: Whether or not to check the `.blend` file for undeclared files.
+        addons: The Python modules of add-ons and extensions to enable.
 
     Returns:
         The command.
@@ -477,6 +516,10 @@ def blender_command(
         "--python-expr",
         site_expr,
     ]
+
+    # Add-ons are enabled before any script runs.
+    if addons:
+        command.extend(["--addons", ",".join(addons)])
 
     if check_deps:
         check_script = Path(__file__).with_name("blend_deps_check.py")
@@ -531,7 +574,11 @@ def main() -> None:
 
     site_dirs = venv_site_dirs()
     blender_args = blender_command(
-        args, staged[args.blend_file], site_dirs, bool(deps_config)
+        args,
+        staged[args.blend_file],
+        site_dirs,
+        bool(deps_config),
+        install_addons(args, env),
     )
 
     logging.debug("Command: `%s`", " ".join(blender_args))

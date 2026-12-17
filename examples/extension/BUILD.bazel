@@ -1,0 +1,37 @@
+load("@rules_blender//blender:blender_extension.bzl", "blender_extension")
+load("@rules_blender//blender:blender_launcher.bzl", "blender_launcher")
+load("@rules_blender//blender:blender_test.bzl", "blender_test")
+load("@rules_venv//python:py_binary.bzl", "py_binary")
+
+# Packages `scene_tools` as `scene_tools.zip`, which can be installed in
+# Blender with `Install from Disk`.
+blender_extension(
+    name = "scene_tools",
+    srcs = glob(["scene_tools/**/*.py"]),
+    manifest = "scene_tools/blender_manifest.toml",
+)
+
+py_binary(
+    name = "scene_tools_tester",
+    testonly = True,
+    srcs = ["scene_tools_tester.py"],
+    deps = ["@rules_blender//blender:current_bpy"],
+)
+
+# Runs a script in Blender with the extension enabled.
+blender_test(
+    name = "scene_tools_test",
+    blend_file = "suzanne.blend",
+    extensions = [":scene_tools"],
+    script = ":scene_tools_tester",
+)
+
+# Opens `suzanne.blend` (Blender's monkey head) from the workspace with the
+# extension enabled.
+#
+#   bazel run //extension:edit_suzanne
+blender_launcher(
+    name = "edit_suzanne",
+    blend_file = "suzanne.blend",
+    extensions = [":scene_tools"],
+)
