@@ -162,7 +162,7 @@
 <pre>
 load("@rules_blender//blender:blender_test.bzl", "blender_test")
 
-blender_test(<a href="#blender_test-name">name</a>, <a href="#blender_test-data">data</a>, <a href="#blender_test-blend_file">blend_file</a>, <a href="#blender_test-script">script</a>)
+blender_test(<a href="#blender_test-name">name</a>, <a href="#blender_test-data">data</a>, <a href="#blender_test-blend_file">blend_file</a>, <a href="#blender_test-extensions">extensions</a>, <a href="#blender_test-script">script</a>)
 </pre>
 <p>A Bazel test rule for performing checks on a <code>.blend</code> file.</p>
 <h3 id="scripts"><a class="header" href="#scripts">Scripts</a></h3>
@@ -197,6 +197,7 @@ for the same version of Python.</p>
 <tr><td style="text-align: left"><a id="blender_test-name"></a>name</td><td style="text-align: left">A unique name for this target.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels#target-names">Name</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 <tr><td style="text-align: left"><a id="blender_test-data"></a>data</td><td style="text-align: left">Additional files the <code>.blend</code> file refers to (e.g. image textures or other <code>.blend</code> files it links to).</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_test-blend_file"></a>blend_file</td><td style="text-align: left">The <code>.blend</code> file to load. Either a file (source or generated) or a <code>blender_library</code>, which also provides the files the <code>.blend</code> file refers to.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
+<tr><td style="text-align: left"><a id="blender_test-extensions"></a>extensions</td><td style="text-align: left"><code>blender_extension</code> targets to install and enable in Blender before <code>blend_file</code> is loaded. Requires Blender 4.2 or newer.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">List of labels</a></td><td style="text-align: left">optional</td><td style="text-align: left"><code>[]</code></td></tr>
 <tr><td style="text-align: left"><a id="blender_test-script"></a>script</td><td style="text-align: left">The script to run within Blender. Either a <code>.py</code> file or a <code>py_binary</code> whose <code>deps</code> the script is able to import.</td><td style="text-align: left"><a href="https://bazel.build/concepts/labels">Label</a></td><td style="text-align: left">required</td><td style="text-align: left"></td></tr>
 </tbody></table>
 </div>
@@ -208,7 +209,7 @@ for the same version of Python.</p>
                                 <i class="fa fa-angle-left"></i>
                             </a>
 
-                            <a rel="next prefetch" href="../rules/blender_toolchain.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../rules/blender_extension.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <i class="fa fa-angle-right"></i>
                             </a>
 
@@ -222,7 +223,7 @@ for the same version of Python.</p>
                         <i class="fa fa-angle-left"></i>
                     </a>
 
-                    <a rel="next prefetch" href="../rules/blender_toolchain.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../rules/blender_extension.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <i class="fa fa-angle-right"></i>
                     </a>
             </nav>
